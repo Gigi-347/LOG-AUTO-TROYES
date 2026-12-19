@@ -302,8 +302,6 @@ Se déconnecter
 <footer>LOG AUTO TROYES · Gestion sécurisée du parc automobile</footer>
 >
 {mode === "driver" ? "Accès modérateur" : "Espace chauffeur"}
-</button>
-)}
 </>
 );
 }
