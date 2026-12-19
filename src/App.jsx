@@ -186,9 +186,9 @@ const [ready, setReady] = useState(false);
 const [authorized, setAuthorized] = useState(false);
 const [accessChecked, setAccessChecked] = useState(false);
 const [mode, setMode] = useState(
-new URLSearchParams(window.location.search).get("admin") === "1"
-? "admin"
-: "driver"
+new URLSearchParams(window.location.search).get("v")
+? "driver"
+: "admin"
 );
 
 const params = new URLSearchParams(window.location.search);
