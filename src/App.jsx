@@ -87,6 +87,41 @@ function Dashboard({ session }) {
   const [fuels,setFuels]=useState([]);
   const [vehicles,setVehicles]=useState([]);
   const [err,setErr]=useState("");
+  const [role,setRole]=useState("");
+const [inviteEmail,setInviteEmail]=useState("");
+const [inviteBusy,setInviteBusy]=useState(false);
+const [inviteMsg,setInviteMsg]=useState("");
+
+useEffect(()=>{
+if(!supabase || !session?.user?.id) return;
+supabase.from("moderators")
+.select("role")
+.eq("user_id",session.user.id)
+.maybeSingle()
+.then(({data,error})=>{
+if(!error) setRole(data?.role || "");
+});
+},[session?.user?.id]);
+
+const inviteModerator=async(e)=>{
+e.preventDefault();
+setInviteBusy(true);
+setInviteMsg("");
+try{
+const {data,error}=await supabase.functions.invoke(
+"invite-moderator",
+{body:{email:inviteEmail}}
+);
+if(error) throw error;
+if(data?.error) throw new Error(data.error);
+setInviteMsg("Invitation envoyée avec succès.");
+setInviteEmail("");
+}catch(error){
+setInviteMsg(error.message || "Erreur lors de l'invitation.");
+}finally{
+setInviteBusy(false);
+}
+};
   useEffect(()=>{ if(!supabase)return; (async()=>{
     const [v,p,a,f] = await Promise.all([
       supabase.from("vehicles").select("*",{count:"exact",head:true}),
@@ -103,6 +138,29 @@ function Dashboard({ session }) {
   const validate=async(id,status)=>{const {error}=await supabase.from("fuel_entries").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id); if(error)setErr(error.message); else setFuels(rows=>rows.map(x=>x.id===id?{...x,status}:x));};
   return <div className="admin">
     <div className="dash-head"><div><p className="eyebrow">VUE D'ENSEMBLE</p><h1>Tableau de bord</h1><p className="muted">Suivi de votre parc automobile</p></div><button className="secondary" onClick={logout}>Déconnexion</button></div>
+    {role==="admin" && <section className="panel">
+<div className="panel-head">
+<div>
+<h3>Ajouter un modérateur</h3>
+<p>Une invitation sécurisée sera envoyée par e-mail.</p>
+</div>
+</div>
+<form onSubmit={inviteModerator}>
+<label>Adresse e-mail du modérateur
+<input
+type="email"
+value={inviteEmail}
+onChange={e=>setInviteEmail(e.target.value)}
+required
+placeholder="nom@entreprise.fr"
+/>
+</label>
+<button className="primary" disabled={inviteBusy}>
+{inviteBusy ? "Envoi…" : "Envoyer l'invitation"}
+</button>
+{inviteMsg && <div className="notice">{inviteMsg}</div>}
+</form>
+</section>}
     <div className="stats">
       <div className="stat"><span className="stat-icon"><Truck/></span><small>Véhicules</small><strong>{stats.vehicles}</strong></div>
       <div className="stat"><span className="stat-icon amber"><Fuel/></span><small>Pleins à valider</small><strong>{stats.pending}</strong></div>
