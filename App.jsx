@@ -1,0 +1,133 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "./lib/supabase";
+import { Truck, Fuel, ClipboardList, CalendarClock, ShieldCheck, AlertTriangle, MapPin, LogIn, QrCode } from "lucide-react";
+
+const money = (v) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Number(v || 0));
+const dateFR = (v) => v ? new Date(v).toLocaleDateString("fr-FR") : "—";
+
+function Header() {
+  return <header className="topbar"><div className="brand"><div className="brand-icon"><Truck size={22}/></div><div><b>FLOTTE<span> PILOT</span></b><small>Gestion de parc automobile</small></div></div><div className="secure"><ShieldCheck size={16}/> Espace de gestion</div></header>;
+}
+
+function DriverForm({ token }) {
+  const [form, setForm] = useState({ driver_name:"", date:new Date().toISOString().slice(0,16), liters:"", total_price:"", mileage:"", station:"", note:"" });
+  const [receipt, setReceipt] = useState(null);
+  const [vehicle, setVehicle] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (!supabase || !token) return;
+    supabase.functions.invoke("driver-submit", { body: { action:"vehicle", token } })
+      .then(({data,error}) => {
+        if (error) throw error;
+        setVehicle(data?.vehicle || null);
+      }).catch(() => setMessage("QR code invalide ou indisponible. Contactez votre responsable."));
+  }, [token]);
+
+  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const submit = async (e) => {
+    e.preventDefault(); setBusy(true); setMessage("");
+    try {
+      if (!supabase) throw new Error("Le site n'est pas encore relié à Supabase.");
+      let receipt_path = null;
+      if (receipt) {
+        const ext = receipt.name.split(".").pop().toLowerCase();
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from("fuel-receipts").upload(path, receipt, { upsert:false });
+        if (uploadError) throw uploadError;
+        receipt_path = path;
+      }
+      const { error } = await supabase.functions.invoke("driver-submit", {
+        body: { action:"fuel", token, ...form, receipt_path }
+      });
+      if (error) throw error;
+      setMessage("Votre plein a été transmis pour validation.");
+      setForm({ driver_name:"", date:new Date().toISOString().slice(0,16), liters:"", total_price:"", mileage:"", station:"", note:"" });
+      setReceipt(null);
+    } catch (err) { setMessage(err.message || "Une erreur est survenue."); }
+    finally { setBusy(false); }
+  };
+
+  if (!token) return <div className="notice warning">Pour accéder à l'espace chauffeur, scannez le QR code apposé dans votre véhicule.</div>;
+  if (!vehicle) return <div className="panel"><div className="loader"/>Vérification du QR code…</div>;
+
+  return <div className="driver-wrap">
+    <div className="vehicle-banner"><div className="vehicle-symbol"><Truck size={25}/></div><div><small>VÉHICULE SÉLECTIONNÉ PAR QR CODE</small><h2>{vehicle.registration}</h2><p>{vehicle.make || ""} {vehicle.model || ""}</p></div><span className="tag green">Accès limité</span></div>
+    <form className="panel form" onSubmit={submit}>
+      <div className="section-title"><Fuel/><div><h3>Déclarer un plein</h3><p>Les informations seront envoyées au modérateur pour validation.</p></div></div>
+      <label>Nom du chauffeur<input name="driver_name" value={form.driver_name} onChange={update} required placeholder="Votre nom"/></label>
+      <div className="two"><label>Date et heure<input type="datetime-local" name="date" value={form.date} onChange={update} required/></label><label>Station-service<input name="station" value={form.station} onChange={update} required placeholder="Nom de la station"/></label></div>
+      <div className="three"><label>Litres<input type="number" step="0.01" min="0.01" name="liters" value={form.liters} onChange={update} required placeholder="45.00"/></label><label>Prix total (€)<input type="number" step="0.01" min="0" name="total_price" value={form.total_price} onChange={update} required placeholder="78.50"/></label><label>Km compteur<input type="number" min="0" name="mileage" value={form.mileage} onChange={update} required placeholder="125000"/></label></div>
+      <label>Photo du ticket<input type="file" accept="image/*,.pdf" onChange={e=>setReceipt(e.target.files?.[0] || null)}/><small className="hint">Facultatif pour le prototype ; recommandé pour la validation.</small></label>
+      <label>Commentaire (facultatif)<textarea name="note" value={form.note} onChange={update} rows="2" placeholder="Information complémentaire"/></label>
+      <button className="primary full" disabled={busy}>{busy ? "Envoi…" : "Envoyer le plein"}</button>
+      {message && <div className="notice">{message}</div>}
+    </form>
+    <div className="panel anomaly"><div className="section-title"><AlertTriangle/><div><h3>Signaler une anomalie</h3><p>Cette fonction sera activée dans la prochaine étape.</p></div></div><button className="secondary" disabled>Créer une fiche anomalie</button></div>
+  </div>;
+}
+
+function AdminLogin({ onLogin }) {
+  const [email,setEmail]=useState(""); const [busy,setBusy]=useState(false); const [msg,setMsg]=useState("");
+  const send = async (e) => {
+    e.preventDefault(); setBusy(true); setMsg("");
+    try {
+      if (!supabase) throw new Error("Configurez d'abord les variables Supabase.");
+      const { error } = await supabase.auth.signInWithOtp({ email, options:{ emailRedirectTo:window.location.origin + window.location.pathname } });
+      if (error) throw error;
+      setMsg("Lien de connexion envoyé si cette adresse est autorisée.");
+    } catch(err) { setMsg(err.message); } finally { setBusy(false); }
+  };
+  return <form className="panel login" onSubmit={send}><div className="section-title"><LogIn/><div><h3>Connexion modérateur</h3><p>Connexion par lien sécurisé envoyé par e-mail.</p></div></div><label>Adresse e-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="nom@entreprise.fr"/></label><button className="primary full" disabled={busy}>{busy?"Envoi…":"Recevoir mon lien de connexion"}</button>{msg && <div className="notice">{msg}</div>}</form>;
+}
+
+function Dashboard({ session }) {
+  const [stats,setStats]=useState({vehicles:0,pending:0,anomalies:0,events:0});
+  const [fuels,setFuels]=useState([]);
+  const [vehicles,setVehicles]=useState([]);
+  const [err,setErr]=useState("");
+  useEffect(()=>{ if(!supabase)return; (async()=>{
+    const [v,p,a,f] = await Promise.all([
+      supabase.from("vehicles").select("*",{count:"exact",head:true}),
+      supabase.from("fuel_entries").select("*",{count:"exact",head:true}).eq("status","pending"),
+      supabase.from("anomalies").select("*",{count:"exact",head:true}).eq("status","open"),
+      supabase.from("fuel_entries").select("id,created_at,driver_name,liters,total_price,status,vehicles(registration)").order("created_at",{ascending:false}).limit(8)
+    ]);
+    if(v.error||p.error||a.error||f.error){setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");return;}
+    setStats({vehicles:v.count||0,pending:p.count||0,anomalies:a.count||0,events:0}); setFuels(f.data||[]);
+    const vv=await supabase.from("vehicles").select("id,registration,make,model,location,location_detail").order("registration");
+    setVehicles(vv.data||[]);
+  })(); },[]);
+  const logout=()=>supabase.auth.signOut();
+  const validate=async(id,status)=>{const {error}=await supabase.from("fuel_entries").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id); if(error)setErr(error.message); else setFuels(rows=>rows.map(x=>x.id===id?{...x,status}:x));};
+  return <div className="admin">
+    <div className="dash-head"><div><p className="eyebrow">VUE D'ENSEMBLE</p><h1>Tableau de bord</h1><p className="muted">Suivi de votre parc automobile</p></div><button className="secondary" onClick={logout}>Déconnexion</button></div>
+    <div className="stats">
+      <div className="stat"><span className="stat-icon"><Truck/></span><small>Véhicules</small><strong>{stats.vehicles}</strong></div>
+      <div className="stat"><span className="stat-icon amber"><Fuel/></span><small>Pleins à valider</small><strong>{stats.pending}</strong></div>
+      <div className="stat"><span className="stat-icon red"><AlertTriangle/></span><small>Anomalies ouvertes</small><strong>{stats.anomalies}</strong></div>
+      <div className="stat"><span className="stat-icon green"><CalendarClock/></span><small>Échéances à suivre</small><strong>{stats.events}</strong></div>
+    </div>
+    {err && <div className="notice warning">{err}</div>}
+    <div className="content-grid">
+      <section className="panel"><div className="panel-head"><div><h3>Derniers pleins déclarés</h3><p>Validation des déclarations chauffeurs</p></div><Fuel/></div>
+        {fuels.length===0?<p className="empty">Aucun plein enregistré pour le moment.</p>:<div className="table-scroll"><table><thead><tr><th>Date</th><th>Véhicule</th><th>Chauffeur</th><th>Litres</th><th>Total</th><th>Statut / action</th></tr></thead><tbody>{fuels.map(f=><tr key={f.id}><td>{dateFR(f.created_at)}</td><td>{f.vehicles?.registration||"—"}</td><td>{f.driver_name}</td><td>{f.liters} L</td><td>{money(f.total_price)}</td><td>{f.status==="pending"?<div className="actions"><button className="mini approve" onClick={()=>validate(f.id,"approved")}>Valider</button><button className="mini reject" onClick={()=>validate(f.id,"rejected")}>Refuser</button></div>:<span className={"tag "+(f.status==="approved"?"green":"red")}>{f.status==="approved"?"Validé":"Refusé"}</span>}</td></tr>)}</tbody></table></div>}
+      </section>
+      <section className="panel"><div className="panel-head"><div><h3>Parc véhicules</h3><p>Localisation déclarée</p></div><MapPin/></div>
+        {vehicles.length===0?<p className="empty">Ajoutez vos véhicules dans Supabase pour commencer.</p>:vehicles.map(v=><div className="vehicle-row" key={v.id}><div className="vehicle-symbol small"><Truck size={18}/></div><div><b>{v.registration}</b><small>{v.make||""} {v.model||""}</small></div><span className="location">{v.location_detail||v.location||"Non renseigné"}</span></div>)}
+      </section>
+    </div>
+    <div className="notice info"><QrCode size={18}/> La génération et l'impression des QR codes, les anomalies, les échéances et les relevés mensuels seront ajoutés aux prochaines étapes.</div>
+  </div>;
+}
+
+export default function App(){
+  const [session,setSession]=useState(null); const [ready,setReady]=useState(false);
+  const params=new URLSearchParams(window.location.search);
+  const qrToken=params.get("v");
+  const admin=params.get("admin")==="1" || window.location.hash==="#admin";
+  useEffect(()=>{if(!supabase){setReady(true);return;} supabase.auth.getSession().then(({data})=>{setSession(data.session);setReady(true);}); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return ()=>subscription.unsubscribe();},[]);
+  const [mode,setMode]=useState(admin?"admin":"driver");
+  return <><Header/><main>{!ready?<div className="panel">Chargement…</div>:mode==="driver"&&!admin?<><div className="intro"><p className="eyebrow">ESPACE CHAUFFEUR</p><h1>Déclaration de carburant</h1><p className="muted">Scannez le QR code du véhicule pour enregistrer un plein.</p></div><DriverForm token={qrToken}/></>:session?<Dashboard session={session}/>:<><div className="intro"><p className="eyebrow">ACCÈS RÉSERVÉ</p><h1>Administration de la flotte</h1><p className="muted">Connectez-vous avec une adresse e-mail autorisée.</p></div><AdminLogin onLogin={setSession}/></>}</main><footer>Flotte Pilot · Gestion sécurisée du parc automobile</footer>{!qrToken&&<button className="mode-switch" onClick={()=>{setMode(mode==="driver"?"admin":"driver");history.replaceState(null,"",mode==="driver"?"?admin=1":window.location.pathname);}}> {mode==="driver"?"Accès modérateur":"Espace chauffeur"}</button>}</>;
+}
