@@ -6,7 +6,7 @@ const money = (v) => new Intl.NumberFormat("fr-FR", { style: "currency", currenc
 const dateFR = (v) => v ? new Date(v).toLocaleDateString("fr-FR") : "—";
 
 function Header() {
-  return <header className="topbar"><div className="brand"><div className="brand-icon"><Truck size={22}/></div><div><b>FLOTTE<span> PILOT</span></b><small>Gestion de parc automobile</small></div></div><div className="secure"><ShieldCheck size={16}/> Espace de gestion</div></header>;
+  return <header className="topbar"><div className="brand"><div className="brand-icon"><Truck size={22}/></div><div><b>LOG AUTO <span>TROYES</span></b><small>Gestion de parc automobile</small></div></div><div className="secure"><ShieldCheck size={16}/> Espace de gestion</div></header>;
 }
 
 function DriverForm({ token }) {
