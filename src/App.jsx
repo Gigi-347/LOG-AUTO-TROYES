@@ -93,7 +93,7 @@ const [inviteBusy,setInviteBusy]=useState(false);
 const [inviteMsg,setInviteMsg]=useState("");
 
 useEffect(()=>{
-if(!supabase || !session?.user?.id) return;
+if(!supabase || !session?.user?.id) return
 supabase.from("moderators")
 .select("role")
 .eq("user_id",session.user.id)
@@ -103,15 +103,44 @@ if(!error) setRole(data?.role || "");
 });
 },[session?.user?.id]);
 
-const inviteModerator=async(e)=>{
+const inviteModerator = async (e) => {
 e.preventDefault();
 setInviteBusy(true);
 setInviteMsg("");
-try{
-const {data,error}=await supabase.functions.invoke(
+
+try {
+const { data: sessionData, error: sessionError } =
+await supabase.auth.getSession();
+
+if (sessionError) throw sessionError;
+
+const accessToken = sessionData.session?.access_token;
+
+if (!accessToken) {
+throw new Error("Session administrateur introuvable. Reconnectez-vous.");
+}
+
+const { data, error } = await supabase.functions.invoke(
 "invite-moderator",
-{body:{email:inviteEmail}}
+{
+body: { email: inviteEmail },
+headers: {
+Authorization: `Bearer ${accessToken}`,
+},
+}
 );
+
+if (error) throw error;
+if (data?.error) throw new Error(data.error);
+
+setInviteMsg("Invitation envoyée avec succès.");
+setInviteEmail("");
+} catch (error) {
+setInviteMsg(error.message || "Erreur lors de l'invitation.");
+} finally {
+setInviteBusy(false);
+}
+};
 if(error) throw error;
 if(data?.error) throw new Error(data.error);
 setInviteMsg("Invitation envoyée avec succès.");
