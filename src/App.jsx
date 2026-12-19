@@ -74,7 +74,7 @@ function AdminLogin({ onLogin }) {
     e.preventDefault(); setBusy(true); setMsg("");
     try {
       if (!supabase) throw new Error("Configurez d'abord les variables Supabase.");
-      const { error } = await supabase.auth.signInWithOtp({ email, options:{ emailRedirectTo:window.location.origin + window.location.pathname } });
+      const { error } = await supabase.auth.signInWithOtp({ email, options:{ emailRedirectTo:window.location.origin + window.location.pathname + "?admin=1" } });
       if (error) throw error;
       setMsg("Lien de connexion envoyé si cette adresse est autorisée.");
     } catch(err) { setMsg(err.message); } finally { setBusy(false); }
