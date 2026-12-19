@@ -130,17 +130,6 @@ Authorization: `Bearer ${accessToken}`,
 }
 );
 
-if (error) throw error;
-if (data?.error) throw new Error(data.error);
-
-setInviteMsg("Invitation envoyée avec succès.");
-setInviteEmail("");
-} catch (error) {
-setInviteMsg(error.message || "Erreur lors de l'invitation.");
-} finally {
-setInviteBusy(false);
-}
-};
 if(error) throw error;
 if(data?.error) throw new Error(data.error);
 setInviteMsg("Invitation envoyée avec succès.");
