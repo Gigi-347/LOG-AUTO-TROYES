@@ -122,12 +122,141 @@ function Dashboard({ session }) {
   </div>;
 }
 
-export default function App(){
-  const [session,setSession]=useState(null); const [ready,setReady]=useState(false);
-  const params=new URLSearchParams(window.location.search);
-  const qrToken=params.get("v");
-  const admin=params.get("admin")==="1" || window.location.hash==="#admin";
-  useEffect(()=>{if(!supabase){setReady(true);return;} supabase.auth.getSession().then(({data})=>{setSession(data.session);setReady(true);}); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return ()=>subscription.unsubscribe();},[]);
-  const [mode,setMode]=useState(admin?"admin":"driver");
-  return <><Header/><main>{!ready?<div className="panel">Chargement…</div>:mode==="driver"&&!admin?<><div className="intro"><p className="eyebrow">ESPACE CHAUFFEUR</p><h1>Déclaration de carburant</h1><p className="muted">Scannez le QR code du véhicule pour enregistrer un plein.</p></div><DriverForm token={qrToken}/></>:session?<Dashboard session={session}/>:<><div className="intro"><p className="eyebrow">ACCÈS RÉSERVÉ</p><h1>Administration de la flotte</h1><p className="muted">Connectez-vous avec une adresse e-mail autorisée.</p></div><AdminLogin onLogin={setSession}/></>}</main><footer>Flotte Pilot · Gestion sécurisée du parc automobile</footer>{!qrToken&&<button className="mode-switch" onClick={()=>{setMode(mode==="driver"?"admin":"driver");history.replaceState(null,"",mode==="driver"?"?admin=1":window.location.pathname);}}> {mode==="driver"?"Accès modérateur":"Espace chauffeur"}</button>}</>;
+export default function App() {
+const [session, setSession] = useState(null);
+const [ready, setReady] = useState(false);
+const [authorized, setAuthorized] = useState(false);
+const [accessChecked, setAccessChecked] = useState(false);
+const [mode, setMode] = useState(
+new URLSearchParams(window.location.search).get("admin") === "1"
+? "admin"
+: "driver"
+);
+
+const params = new URLSearchParams(window.location.search);
+const qrToken = params.get("v");
+const admin = params.get("admin") === "1" || window.location.hash === "#admin";
+
+useEffect(() => {
+if (!supabase) {
+setReady(true);
+setAccessChecked(true);
+return;
+}
+
+let active = true;
+
+const checkAccess = async (currentSession) => {
+if (!active) return;
+
+setSession(currentSession);
+setAuthorized(false);
+setAccessChecked(false);
+
+if (!currentSession) {
+setAccessChecked(true);
+return;
+}
+
+const { data, error } = await supabase
+.from("moderators")
+.select("role")
+.eq("user_id", currentSession.user.id)
+.maybeSingle();
+
+if (!active) return;
+
+setAuthorized(
+!error && ["admin", "moderator"].includes(data?.role)
+);
+setAccessChecked(true);
+};
+
+supabase.auth.getSession().then(({ data }) => {
+if (active) {
+setReady(true);
+checkAccess(data.session);
+}
+});
+
+const {
+data: { subscription },
+} = supabase.auth.onAuthStateChange((_event, currentSession) => {
+checkAccess(currentSession);
+});
+
+return () => {
+active = false;
+subscription.unsubscribe();
+};
+}, []);
+
+const logout = async () => {
+if (supabase) await supabase.auth.signOut();
+setSession(null);
+setAuthorized(false);
+setMode("driver");
+history.replaceState(null, "", window.location.pathname);
+};
+
+return (
+<>
+<Header />
+<main>
+{!ready ? (
+<div className="panel">Chargement…</div>
+) : mode === "driver" && !admin ? (
+<>
+<div className="intro">
+<p className="eyebrow">ESPACE CHAUFFEUR</p>
+<h1>Déclaration de carburant</h1>
+<p className="muted">
+Scannez le QR code du véhicule pour enregistrer un plein.
+</p>
+</div>
+<DriverForm token={qrToken} />
+</>
+) : !session ? (
+<>
+<div className="intro">
+<p className="eyebrow">ACCÈS RÉSERVÉ</p>
+<h1>Administration de la flotte</h1>
+<p className="muted">
+Connectez-vous avec une adresse e-mail autorisée.
+</p>
+</div>
+<AdminLogin onLogin={setSession} />
+</>
+) : !accessChecked ? (
+<div className="panel">Vérification des autorisations…</div>
+) : authorized ? (
+<Dashboard session={session} />
+) : (
+<div className="panel">
+<h2>Accès non autorisé</h2>
+<p>Cette adresse e-mail n'est pas autorisée à accéder à l'administration.</p>
+<button className="primary" onClick={logout}>
+Se déconnecter
+</button>
+</div>
+)}
+</main>
+<footer>LOG AUTO TROYES · Gestion sécurisée du parc automobile</footer>
+{!qrToken && (
+<button
+className="mode-switch"
+onClick={() => {
+setMode(mode === "driver" ? "admin" : "driver");
+history.replaceState(
+null,
+"",
+mode === "driver" ? "?admin=1" : window.location.pathname
+);
+}}
+>
+{mode === "driver" ? "Accès modérateur" : "Espace chauffeur"}
+</button>
+)}
+</>
+);
 }
