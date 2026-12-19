@@ -300,17 +300,6 @@ Se déconnecter
 )}
 </main>
 <footer>LOG AUTO TROYES · Gestion sécurisée du parc automobile</footer>
-{!qrToken && (
-<button
-className="mode-switch"
-onClick={() => {
-setMode(mode === "driver" ? "admin" : "driver");
-history.replaceState(
-null,
-"",
-mode === "driver" ? "?admin=1" : window.location.pathname
-);
-}}
 >
 {mode === "driver" ? "Accès modérateur" : "Espace chauffeur"}
 </button>
