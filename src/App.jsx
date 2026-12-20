@@ -77,7 +77,7 @@ function AdminLogin({ onLogin }) {
       const { error } = await supabase.auth.signInWithOtp({ email, options:{ emailRedirectTo:window.location.origin + window.location.pathname + "?admin=1" } });
       if (error) throw error;
       setMsg("Lien de connexion envoyé si cette adresse est autorisée.");
-    } catch(err) { setMsg(err.message); } finally { setBusy(false); }
+     } catch(err) { setMsg(JSON.stringify(err, Object.getOwnPropertyNames(err))); } finally { setBusy(false); }
   };
   return <form className="panel login" onSubmit={send}><div className="section-title"><LogIn/><div><h3>Connexion modérateur</h3><p>Connexion par lien sécurisé envoyé par e-mail.</p></div></div><label>Adresse e-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="nom@entreprise.fr"/></label><button className="primary full" disabled={busy}>{busy?"Envoi…":"Recevoir mon lien de connexion"}</button>{msg && <div className="notice">{msg}</div>}</form>;
 }
