@@ -89,13 +89,21 @@ function AdminLogin({ onLogin }) {
       const cleanEmail = email.trim().toLowerCase();
 
       if (/^\d{8}$/.test(credential.trim())) {
-        const { error } = await supabase.auth.verifyOtp({
-          email: cleanEmail,
-          token: credential.trim(),
-          type: "invite"
-        });
+        let result = await supabase.auth.verifyOtp({
+  email: cleanEmail,
+  token: credential.trim(),
+  type: "invite"
+});
 
-        if (error) throw error;
+if (result.error) {
+  result = await supabase.auth.verifyOtp({
+    email: cleanEmail,
+    token: credential.trim(),
+    type: "email"
+  });
+}
+
+if (result.error) throw result.error;
 
         setStep("password");
         setMsg("Code validé. Choisissez votre mot de passe personnel.");
