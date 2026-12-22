@@ -80,6 +80,31 @@ function AdminLogin({ onLogin }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
+ const sendCode = async () => {
+  setBusy(true);
+  setMsg("");
+
+  try {
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail) {
+      throw new Error("Saisissez votre adresse e-mail.");
+    }
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: cleanEmail,
+      options: { shouldCreateUser: false }
+    });
+
+    if (error) throw error;
+
+    setMsg("Un nouveau code vient de vous être envoyé par e-mail.");
+  } catch (err) {
+    setMsg(err.message || "Envoi impossible.");
+  } finally {
+    setBusy(false);
+  }
+};
   const login = async (e) => {
     e.preventDefault();
     setBusy(true);
