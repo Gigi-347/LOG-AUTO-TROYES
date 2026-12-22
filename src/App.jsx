@@ -433,8 +433,8 @@ checkAccess(data.session);
 });
 
 const {
-data: { subscription },
-supabase.auth.onAuthStateChange((event, currentSession) => {
+  data: { subscription },
+} = supabase.auth.onAuthStateChange((event, currentSession) => {
   if (event === "SIGNED_IN") return;
   checkAccess(currentSession);
 });
