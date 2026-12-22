@@ -223,7 +223,7 @@ function AdminLogin({ onLogin }) {
               placeholder="123456"
             />
           </label>
-          <button className="primary full" disabled={busy || token.length !== 6}>
+          <button className="primary full" disabled={busy || token.length !== 8}>
             {busy ? "Vérification…" : "Valider le code"}
           </button>
         </form>
