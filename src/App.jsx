@@ -131,7 +131,8 @@ if (result.error) {
 if (result.error) throw result.error;
 
         setStep("password");
-        setMsg("Code validé. Choisissez votre mot de passe personnel.");
+setMsg("Code validé. Choisissez votre mot de passe personnel.");
+return;
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
