@@ -434,8 +434,9 @@ checkAccess(data.session);
 
 const {
 data: { subscription },
-} = supabase.auth.onAuthStateChange((_event, currentSession) => {
-checkAccess(currentSession);
+supabase.auth.onAuthStateChange((event, currentSession) => {
+  if (event === "SIGNED_IN") return;
+  checkAccess(currentSession);
 });
 
 return () => {
