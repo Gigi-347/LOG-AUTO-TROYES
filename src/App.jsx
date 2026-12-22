@@ -479,7 +479,17 @@ Scannez le QR code du véhicule pour enregistrer un plein.
 Connectez-vous avec une adresse e-mail autorisée.
 </p>
 </div>
-<AdminLogin onLogin={setSession} />
+<AdminLogin onLogin={async (newSession) => {
+  setSession(newSession);
+  const { data, error } = await supabase
+    .from("moderators")
+    .select("role")
+    .eq("user_id", newSession.user.id)
+    .maybeSingle();
+
+  setAuthorized(!error && ["admin", "moderator"].includes(data?.role));
+  setAccessChecked(true);
+}} />
 </>
 ) : !accessChecked ? (
 <div className="panel">Vérification des autorisations…</div>
