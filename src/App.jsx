@@ -218,7 +218,7 @@ function AdminLogin({ onLogin }) {
               value={token}
               onChange={e => setToken(e.target.value)}
               inputMode="numeric"
-              maxLength="6"
+              maxLength="8"
               required
               placeholder="123456"
             />
