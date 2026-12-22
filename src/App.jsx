@@ -68,6 +68,7 @@ function DriverForm({ token }) {
   </div>;
 }
 
+
 function AdminLogin({ onLogin }) {
   const [mode, setMode] = useState("login");
   const [step, setStep] = useState("email");
@@ -78,7 +79,36 @@ function AdminLogin({ onLogin }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
-  const sendCode = async (e) => {
+  const changeMode = (newMode) => {
+    setMode(newMode);
+    setStep(newMode === "invite" ? "code" : "email");
+    setToken("");
+    setPassword("");
+    setConfirmPassword("");
+    setMsg("");
+  };
+
+  const loginWithPassword = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg("");
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password
+      });
+
+      if (error) throw error;
+      onLogin(data.session);
+    } catch (err) {
+      setMsg(err.message || "Connexion impossible.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendSetupCode = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg("");
@@ -92,7 +122,7 @@ function AdminLogin({ onLogin }) {
       if (error) throw error;
 
       setStep("code");
-      setMsg("Un code de connexion a été envoyé par e-mail.");
+      setMsg("Un code de vérification a été envoyé par e-mail.");
     } catch (err) {
       setMsg(err.message || "Erreur lors de l'envoi du code.");
     } finally {
@@ -100,20 +130,22 @@ function AdminLogin({ onLogin }) {
     }
   };
 
-  const verifyLoginCode = async (e) => {
+  const verifyCode = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg("");
 
     try {
-      const { data, error } = await supabase.auth.verifyOtp({
+      const { error } = await supabase.auth.verifyOtp({
         email: email.trim().toLowerCase(),
         token: token.trim(),
-        type: "email"
+        type: mode === "invite" ? "invite" : "email"
       });
 
       if (error) throw error;
-      onLogin(data.session);
+
+      setStep("password");
+      setMsg("Code validé. Choisissez maintenant votre mot de passe.");
     } catch (err) {
       setMsg(err.message || "Code incorrect ou expiré.");
     } finally {
@@ -121,7 +153,7 @@ function AdminLogin({ onLogin }) {
     }
   };
 
-  const activateInvitation = async (e) => {
+  const savePassword = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg("");
@@ -135,24 +167,18 @@ function AdminLogin({ onLogin }) {
         throw new Error("Les deux mots de passe ne correspondent pas.");
       }
 
-      const { error } = await supabase.auth.verifyOtp({
-        email: email.trim().toLowerCase(),
-        token: token.trim(),
-        type: "invite"
-      });
+      const { error } = await supabase.auth.updateUser({ password });
 
       if (error) throw error;
 
-      const { error: passwordError } = await supabase.auth.updateUser({
-        password
-      });
+      const { data, error: sessionError } = await supabase.auth.getSession();
 
-      if (passwordError) throw passwordError;
+      if (sessionError) throw sessionError;
+      if (!data.session) throw new Error("Veuillez vous reconnecter.");
 
-      const { data: sessionData } = await supabase.auth.getSession();
-      onLogin(sessionData.session);
+      onLogin(data.session);
     } catch (err) {
-      setMsg(err.message || "Impossible d'activer le compte.");
+      setMsg(err.message || "Impossible d'enregistrer le mot de passe.");
     } finally {
       setBusy(false);
     }
@@ -169,26 +195,13 @@ function AdminLogin({ onLogin }) {
       </div>
 
       <div className="actions">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setMode("login");
-            setStep("email");
-            setMsg("");
-          }}
-        >
+        <button type="button" className="secondary" onClick={() => changeMode("login")}>
           Connexion
         </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setMode("invite");
-            setStep("email");
-            setMsg("");
-          }}
-        >
+        <button type="button" className="secondary" onClick={() => changeMode("setup")}>
+          Choisir mon mot de passe
+        </button>
+        <button type="button" className="secondary" onClick={() => changeMode("invite")}>
           Activer une invitation
         </button>
       </div>
@@ -198,21 +211,37 @@ function AdminLogin({ onLogin }) {
           type="email"
           value={email}
           onChange={e => setEmail(e.target.value)}
-          required
           placeholder="nom@entreprise.fr"
+          required
         />
       </label>
 
-      {mode === "login" && step === "email" && (
-        <form onSubmit={sendCode}>
-          <button className="primary full" disabled={busy || !email}>
-            {busy ? "Envoi…" : "Recevoir un code de connexion"}
+      {mode === "login" && (
+        <form onSubmit={loginWithPassword}>
+          <label>Mot de passe
+            <input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          <button className="primary full" disabled={busy || !email || !password}>
+            {busy ? "Connexion…" : "Se connecter"}
           </button>
         </form>
       )}
 
-      {mode === "login" && step === "code" && (
-        <form onSubmit={verifyLoginCode}>
+      {mode === "setup" && step === "email" && (
+        <form onSubmit={sendSetupCode}>
+          <button className="primary full" disabled={busy || !email}>
+            {busy ? "Envoi…" : "Recevoir un code pour choisir mon mot de passe"}
+          </button>
+        </form>
+      )}
+
+      {(mode === "setup" || mode === "invite") && step === "code" && (
+        <form onSubmit={verifyCode}>
           <label>Code reçu par e-mail
             <input
               value={token}
@@ -220,28 +249,17 @@ function AdminLogin({ onLogin }) {
               inputMode="numeric"
               maxLength="8"
               required
-              placeholder="123456"
+              placeholder="12345678"
             />
           </label>
-          <button className="primary full" disabled={busy || token.length !== 6}>
+          <button className="primary full" disabled={busy || !email || token.length !== 8}>
             {busy ? "Vérification…" : "Valider le code"}
           </button>
         </form>
       )}
 
-      {mode === "invite" && (
-        <form onSubmit={activateInvitation}>
-          <label>Code d'invitation à 6 chiffres
-            <input
-              value={token}
-              onChange={e => setToken(e.target.value)}
-              inputMode="numeric"
-              maxLength="8"
-              required
-              placeholder="123456"
-            />
-          </label>
-
+      {(mode === "setup" || mode === "invite") && step === "password" && (
+        <form onSubmit={savePassword}>
           <label>Choisir votre mot de passe
             <input
               type="password"
@@ -251,7 +269,6 @@ function AdminLogin({ onLogin }) {
               required
             />
           </label>
-
           <label>Confirmer le mot de passe
             <input
               type="password"
@@ -261,9 +278,8 @@ function AdminLogin({ onLogin }) {
               required
             />
           </label>
-
-          <button className="primary full" disabled={busy || token.length !== 8}>
-            {busy ? "Activation…" : "Activer mon compte"}
+          <button className="primary full" disabled={busy || !password || !confirmPassword}>
+            {busy ? "Enregistrement…" : "Enregistrer mon mot de passe"}
           </button>
         </form>
       )}
@@ -272,6 +288,7 @@ function AdminLogin({ onLogin }) {
     </div>
   );
 }
+
 
 function Dashboard({ session }) {
   const [stats,setStats]=useState({vehicles:0,pending:0,anomalies:0,events:0});
