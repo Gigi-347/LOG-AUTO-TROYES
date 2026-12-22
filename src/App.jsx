@@ -241,7 +241,16 @@ if (result.error) throw result.error;
           </button>
         </form>
       )}
-
+{step === "login" && (
+  <button
+    type="button"
+    className="secondary full"
+    onClick={sendCode}
+    disabled={busy || !email}
+  >
+    Recevoir un nouveau code par e-mail
+  </button>
+)}
       {msg && <div className="notice">{msg}</div>}
     </div>
   );
