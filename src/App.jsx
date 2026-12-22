@@ -236,7 +236,7 @@ function AdminLogin({ onLogin }) {
               value={token}
               onChange={e => setToken(e.target.value)}
               inputMode="numeric"
-              maxLength="6"
+              maxLength="8"
               required
               placeholder="123456"
             />
@@ -262,7 +262,7 @@ function AdminLogin({ onLogin }) {
             />
           </label>
 
-          <button className="primary full" disabled={busy || token.length !== 6}>
+          <button className="primary full" disabled={busy || token.length !== 8}>
             {busy ? "Activation…" : "Activer mon compte"}
           </button>
         </form>
