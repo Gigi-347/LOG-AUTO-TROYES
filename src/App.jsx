@@ -638,6 +638,44 @@ setPendingFuels(pendingWithReceipts);
     }
   };
   const logout = () => supabase.auth.signOut();
+  if (selectedFuel) {
+  return (
+    <div className="admin">
+      <section className="panel">
+        <button onClick={() => setSelectedFuel(null)}>
+          ← Retour aux pleins
+        </button>
+
+        <h2>Détail du plein</h2>
+        <p>Véhicule : {selectedFuel.vehicles?.immatriculation || "—"}</p>
+        <p>Chauffeur : {selectedFuel.driver_name}</p>
+        <p>Date : {dateFR(selectedFuel.fuel_date || selectedFuel.created_at)}</p>
+        <p>Station : {selectedFuel.station || "—"}</p>
+        <p>Kilométrage : {selectedFuel.mileage} km</p>
+        <p>Carburant : {selectedFuel.liters} litres</p>
+        <p>Note : {selectedFuel.note || "—"}</p>
+
+        {selectedFuel.receipt_url ? (
+          <p>
+            <a href={selectedFuel.receipt_url} target="_blank" rel="noreferrer">
+              Voir le ticket de carburant
+            </a>
+          </p>
+        ) : (
+          <p>Aucun ticket joint.</p>
+        )}
+
+        <button onClick={() => validate(selectedFuel.id, "approved")}>
+          Valider le plein
+        </button>
+
+        <button onClick={() => validate(selectedFuel.id, "rejected")}>
+          Refuser le plein
+        </button>
+      </section>
+    </div>
+  );
+}
   if (selectedVehicle) {
     const v = selectedVehicle;
     return (
