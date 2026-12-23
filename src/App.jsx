@@ -912,6 +912,15 @@ setFuels(fuelsWithReceipts);
                     <td>{f.liters} L</td>
                     <td>{money(f.total_price)}</td>
                     <td>
+  {f.receipt_url ? (
+    <a href={f.receipt_url} target="_blank" rel="noreferrer">
+      Voir le justificatif
+    </a>
+  ) : (
+    "Aucun"
+  )}
+</td>
+                    <td>
                       {f.status === "pending" ? (
                         <div className="actions">
                           <button className="mini approve"
