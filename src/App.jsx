@@ -906,7 +906,7 @@ const validate = async (id, status) => {
       </button>
     </div>
   </section>
-</>}
+)}
       <div className="stats">
         <div className="stat">
           <span className="stat-icon"><Truck /></span>
