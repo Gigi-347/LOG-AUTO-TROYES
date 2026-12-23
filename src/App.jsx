@@ -1153,7 +1153,7 @@ export default function App() {
           <div className="panel">
             <h2>Accès non autorisé</h2>
             <p>Cette adresse e-mail n'est pas autorisée à accéder à l'administration.</p>
-            <button className="primary" onClick={logout}>
+            <button className="primary" onClick={onLogout}>
               Se déconnecter
             </button>
           </div>
