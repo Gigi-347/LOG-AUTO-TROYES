@@ -899,8 +899,13 @@ setFuels(fuelsWithReceipts);
             <table>
               <thead>
                 <tr>
-                  <th>Date</th><th>Véhicule</th><th>Chauffeur</th>
-                  <th>Litres</th><th>Total</th><th>Statut / action</th>
+                  <th>Date</th>
+<th>Véhicule</th>
+<th>Chauffeur</th>
+<th>Litres</th>
+<th>Total</th>
+<th>Justificatif</th>
+<th>Statut / action</th>
                 </tr>
               </thead>
               <tbody>
