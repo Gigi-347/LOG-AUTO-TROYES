@@ -775,7 +775,9 @@ const validate = async (id, status) => {
           <h1>Tableau de bord</h1>
           <p className="muted">Suivi de votre parc automobile</p>
         </div>
-        <button className="secondary" onClick={logout}>Déconnexion</button>
+        <button className="secondary" onClick={onLogout}>
+  Déconnexion
+</button>
       </div>
       {role === "admin" && (
         <section className="panel">
