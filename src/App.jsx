@@ -421,6 +421,7 @@ function Dashboard({ session, onLogout }) {
     date_visite_periodique: "",
     date_controle_technique: ""
   });
+  const [activeSection, setActiveSection] = useState("Tableau de bord");
   const loadData = async () => {
     if (!supabase) return;
     const [v, p, a, f, pf] = await Promise.all([
