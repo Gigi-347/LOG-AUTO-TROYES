@@ -622,60 +622,36 @@ setPendingFuels(pendingWithReceipts);
       setInviteBusy(false);
     }
   };
-  const validate = async (id, status) => {
-    setErr("");
-    const { error } = await supabase.from("fuel_entries")
-      .update({
-        status,
-        reviewed_by: session.user.id,
-        reviewed_at: new Date().toISOString()
-      })
-      .eq("id", id);
-    if (error) {
-      setErr("Validation impossible : " + error.message);
-    } else {
-      await loadData();
-    }
-  };
-  const logout = () => supabase.auth.signOut();
-  if (selectedFuel) {
-  return (
-    <div className="admin">
-      <section className="panel">
-        <button onClick={() => setSelectedFuel(null)}>
-          ← Retour aux pleins
-        </button>
+const validate = async (id, status) => {
+  setErr("");
 
-        <h2>Détail du plein</h2>
-        <p>Véhicule : {selectedFuel.vehicles?.immatriculation || "—"}</p>
-        <p>Chauffeur : {selectedFuel.driver_name}</p>
-        <p>Date : {dateFR(selectedFuel.fuel_date || selectedFuel.created_at)}</p>
-        <p>Station : {selectedFuel.station || "—"}</p>
-        <p>Kilométrage : {selectedFuel.mileage} km</p>
-        <p>Carburant : {selectedFuel.liters} litres</p>
-        <p>Note : {selectedFuel.note || "—"}</p>
+  const { data, error } = await supabase
+    .from("fuel_entries")
+    .update({
+      status,
+      reviewed_by: session.user.id,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", id)
+    .select();
 
-        {selectedFuel.receipt_url ? (
-          <p>
-            <a href={selectedFuel.receipt_url} target="_blank" rel="noreferrer">
-              Voir le ticket de carburant
-            </a>
-          </p>
-        ) : (
-          <p>Aucun ticket joint.</p>
-        )}
+  if (error) {
+    setErr("Validation impossible : " + error.message);
+    return;
+  }
 
-        <button onClick={() => validate(selectedFuel.id, "approved")}>
-          Valider le plein
-        </button>
+  if (!data || data.length === 0) {
+    setErr("Aucun plein modifié. Vérifiez les autorisations Supabase.");
+    return;
+  }
 
-        <button onClick={() => validate(selectedFuel.id, "rejected")}>
-          Refuser le plein
-        </button>
-      </section>
-    </div>
+  setSelectedFuel(null);
+  await loadData();
+  setErr(status === "approved"
+    ? "Plein validé avec succès."
+    : "Plein refusé avec succès."
   );
-}
+};
   if (selectedVehicle) {
     const v = selectedVehicle;
     return (
