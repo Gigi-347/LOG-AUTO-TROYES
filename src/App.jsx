@@ -96,7 +96,9 @@ if (error) {
   throw new Error(details || "Erreur lors de l'envoi du plein.");
 }
 if (data?.error) throw new Error(data.error);
-      setMessage("Votre plein a été transmis pour validation.");
+      setMessage(
+  data?.message || "Votre plein a été transmis pour validation."
+);
       setForm({
         driver_name: "",
         date: new Date().toISOString().slice(0, 16),
