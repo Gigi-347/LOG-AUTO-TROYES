@@ -341,6 +341,7 @@ function Dashboard({ session }) {
     vehicles: 0, pending: 0, anomalies: 0, events: 0
   });
   const [fuels, setFuels] = useState([]);
+  const [pendingFuels, setPendingFuels] = useState([]);
   const [selectedFuel, setSelectedFuel] = useState(null);
   const [showFuelReview, setShowFuelReview] = useState(false);
   const [vehicles, setVehicles] = useState([]);
