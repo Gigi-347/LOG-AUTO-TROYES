@@ -388,7 +388,7 @@ function Dashboard({ session }) {
       supabase.from("fuel_entries")
        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .order("created_at", { ascending: false })
-        .limit(8)
+        .limit(8),
          supabase.from("fuel_entries")
         .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .eq("status", "pending")
