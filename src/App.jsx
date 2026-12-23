@@ -731,6 +731,23 @@ setFuels(fuelsWithReceipts);
           </form>
         </section>
       )}
+      {stats.pending > 0 && (
+  <section className="panel" style={{
+    border: "2px solid #d97706",
+    marginBottom: "18px"
+  }}>
+    <div className="panel-head">
+      <div>
+        <h3>⚠️ Pleins à vérifier : {stats.pending}</h3>
+        <p>Des déclarations de carburant attendent votre validation.</p>
+      </div>
+      <button className="primary"
+        onClick={() => setShowFuelReview(true)}>
+        Voir les pleins
+      </button>
+    </div>
+  </section>
+)}
       <div className="stats">
         <div className="stat">
           <span className="stat-icon"><Truck /></span>
