@@ -915,7 +915,6 @@ setFuels(fuelsWithReceipts);
                     <td>{f.vehicles?.immatriculation || "—"}</td>
                     <td>{f.driver_name}</td>
                     <td>{f.liters} L</td>
-                    <td>{money(f.total_price)}</td>
                     <td>
   {f.receipt_url ? (
     <a href={f.receipt_url} target="_blank" rel="noreferrer">
