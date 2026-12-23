@@ -761,6 +761,36 @@ setPendingFuels(pendingWithReceipts);
       </div>
     );
   }
+  if (showFuelReview) {
+  return (
+    <div className="admin">
+      <section className="panel">
+        <button onClick={() => setShowFuelReview(false)}>
+          ← Retour au tableau de bord
+        </button>
+
+        <h2>Pleins à vérifier ({pendingFuels.length})</h2>
+
+        {pendingFuels.length === 0 ? (
+          <p>Aucun plein en attente.</p>
+        ) : (
+          pendingFuels.map((fuel) => (
+            <button
+              key={fuel.id}
+              className="panel"
+              style={{ display: "block", width: "100%", marginBottom: "12px", textAlign: "left" }}
+              onClick={() => setSelectedFuel(fuel)}
+            >
+              <strong>{fuel.vehicles?.immatriculation || "Véhicule"}</strong>
+              <p>{fuel.liters} litres · {fuel.mileage} km</p>
+              <p>{fuel.driver_name} · {dateFR(fuel.fuel_date || fuel.created_at)}</p>
+            </button>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}
   return (
     <div className="admin">
       <div className="dash-head">
