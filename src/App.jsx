@@ -263,6 +263,8 @@ function Dashboard({ session }) {
   const [stats,setStats]=useState({vehicles:0,pending:0,anomalies:0,events:0});
   const [fuels,setFuels]=useState([]);
   const [vehicles,setVehicles]=useState([]);
+  const [selectedVehicle,setSelectedVehicle]=useState(null);
+const [vehicleTab,setVehicleTab]=useState("Informations");
   const [err,setErr]=useState("");
   const [role,setRole]=useState("");
 const [inviteEmail,setInviteEmail]=useState("");
@@ -331,6 +333,58 @@ setInviteBusy(false);
   })(); },[]);
   const logout=()=>supabase.auth.signOut();
   const validate=async(id,status)=>{const {error}=await supabase.from("fuel_entries").update({status,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq("id",id); if(error)setErr(error.message); else setFuels(rows=>rows.map(x=>x.id===id?{...x,status}:x));};
+ if (selectedVehicle) {
+  return (
+    <div className="admin">
+      <button
+        className="secondary"
+        onClick={() => setSelectedVehicle(null)}
+      >
+        ← Retour au parc automobile
+      </button>
+
+      <h1>{selectedVehicle.make} {selectedVehicle.model}</h1>
+      <p className="muted">{selectedVehicle.registration}</p>
+
+      <div style={{display:"flex",gap:"8px",flexWrap:"wrap",margin:"20px 0"}}>
+        {["Informations","Entretiens","Anomalies","Cartes essence","Documents"].map(tab => (
+          <button
+            key={tab}
+            className={vehicleTab===tab ? "primary" : "secondary"}
+            onClick={() => setVehicleTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <section className="panel">
+        <h2>{vehicleTab}</h2>
+        {vehicleTab==="Informations" && (
+          <div>
+            <p><b>Immatriculation :</b> {selectedVehicle.registration}</p>
+            <p><b>Marque :</b> {selectedVehicle.make}</p>
+            <p><b>Modèle :</b> {selectedVehicle.model}</p>
+            <p><b>Localisation :</b> {selectedVehicle.location_detail || selectedVehicle.location || "Non renseignée"}</p>
+            <p><b>Kilométrage :</b> {selectedVehicle.mileage ?? "Non renseigné"}</p>
+            <p><b>Plaque militaire :</b> {selectedVehicle.military_plate || "Non renseignée"}</p>
+            <p><b>Catégorie :</b> {selectedVehicle.category || "Non renseignée"}</p>
+            <p><b>Début de service :</b> {selectedVehicle.service_start_date || "Non renseigné"}</p>
+            <p><b>État de service :</b> {selectedVehicle.service_status || "Non renseigné"}</p>
+            <p><b>Stationnement :</b> {selectedVehicle.usual_parking || "Non renseigné"}</p>
+            <p><b>Unité propriétaire :</b> {selectedVehicle.owner_unit || "Non renseignée"}</p>
+            <p><b>Unité détentrice :</b> {selectedVehicle.holder_unit || "Non renseignée"}</p>
+            <p><b>Visite périodique :</b> {selectedVehicle.periodic_visit_date || "Non renseignée"}</p>
+            <p><b>Contrôle technique :</b> {selectedVehicle.technical_inspection_date || "Non renseigné"}</p>
+          </div>
+        )}
+        {vehicleTab!=="Informations" && (
+          <p className="empty">Cette rubrique sera activée à la prochaine étape.</p>
+        )}
+      </section>
+    </div>
+  );
+}
   return <div className="admin">
     <div className="dash-head"><div><p className="eyebrow">VUE D'ENSEMBLE</p><h1>Tableau de bord</h1><p className="muted">Suivi de votre parc automobile</p></div><button className="secondary" onClick={logout}>Déconnexion</button></div>
     {role==="admin" && <section className="panel">
@@ -368,7 +422,27 @@ placeholder="nom@entreprise.fr"
         {fuels.length===0?<p className="empty">Aucun plein enregistré pour le moment.</p>:<div className="table-scroll"><table><thead><tr><th>Date</th><th>Véhicule</th><th>Chauffeur</th><th>Litres</th><th>Total</th><th>Statut / action</th></tr></thead><tbody>{fuels.map(f=><tr key={f.id}><td>{dateFR(f.created_at)}</td><td>{f.vehicles?.registration||"—"}</td><td>{f.driver_name}</td><td>{f.liters} L</td><td>{money(f.total_price)}</td><td>{f.status==="pending"?<div className="actions"><button className="mini approve" onClick={()=>validate(f.id,"approved")}>Valider</button><button className="mini reject" onClick={()=>validate(f.id,"rejected")}>Refuser</button></div>:<span className={"tag "+(f.status==="approved"?"green":"red")}>{f.status==="approved"?"Validé":"Refusé"}</span>}</td></tr>)}</tbody></table></div>}
       </section>
       <section className="panel"><div className="panel-head"><div><h3>Parc véhicules</h3><p>Localisation déclarée</p></div><MapPin/></div>
-        {vehicles.length===0?<p className="empty">Ajoutez vos véhicules dans Supabase pour commencer.</p>:vehicles.map(v=><div className="vehicle-row" key={v.id}><div className="vehicle-symbol small"><Truck size={18}/></div><div><b>{v.registration}</b><small>{v.make||""} {v.model||""}</small></div><span className="location">{v.location_detail||v.location||"Non renseigné"}</span></div>)}
+        {vehicles.length===0 ? (
+  <p className="empty">Aucun véhicule enregistré pour le moment.</p>
+) : vehicles.map(v => (
+  <div
+    className="vehicle-row"
+    key={v.id}
+    onClick={() => setSelectedVehicle(v)}
+    style={{cursor:"pointer"}}
+  >
+    <div className="vehicle-symbol small">
+      <Truck size={18}/>
+    </div>
+    <div>
+      <b>{v.registration}</b>
+      <small>{v.make || ""} {v.model || ""}</small>
+    </div>
+    <span className="location">
+      {v.location_detail || v.location || "Non renseigné"}
+    </span>
+  </div>
+))}
       </section>
     </div>
     <div className="notice info"><QrCode size={18}/> La génération et l'impression des QR codes, les anomalies, les échéances et les relevés mensuels seront ajoutés aux prochaines étapes.</div>
