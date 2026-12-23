@@ -841,6 +841,7 @@ const validate = async (id, status) => {
   Déconnexion
 </button>
       </div>
+      {activeSection === "Tableau de bord" && (
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
@@ -1103,6 +1104,7 @@ const validate = async (id, status) => {
         <QrCode size={18} />
         Les QR codes sont disponibles dans les fiches véhicules.
       </div>
+      )}
     </div>
   );
 }
