@@ -435,8 +435,8 @@ function Dashboard({ session, onLogout }) {
         .eq("status", "open"),
       supabase.from("fuel_entries")
        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
-        .order("created_at", { ascending: false })
-         supabase.from("fuel_entries")
+        .order("created_at", { ascending: false }),
+supabase.from("fuel_entries")
         .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .eq("status", "pending")
         .order("fuel_date", { ascending: false })
@@ -467,6 +467,7 @@ function Dashboard({ session, onLogout }) {
 );
 
 setFuels(fuelsWithReceipts);
+    setPendingFuels(pendingWithReceipts);
     const pendingWithReceipts = await Promise.all(
   (pf.data || []).map(async (fuel) => {
     if (!fuel.receipt_path) {
