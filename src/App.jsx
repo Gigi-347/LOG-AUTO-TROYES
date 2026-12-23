@@ -842,6 +842,33 @@ const validate = async (id, status) => {
 </button>
       </div>
       {activeSection === "Tableau de bord" && <>
+        {activeSection === "ESSENCE" && (
+  <section className="panel">
+    <h2>ESSENCE</h2>
+    <p>Registre complet des déclarations de carburant.</p>
+
+    <h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
+    {fuels.filter(f => f.status === "pending").map(f => (
+      <div key={f.id} className="panel" style={{ border: "2px solid #d97706" }}>
+        {f.vehicles?.immatriculation} — {f.liters} litres
+      </div>
+    ))}
+
+    <h3 style={{ color: "green" }}>Pleins validés</h3>
+    {fuels.filter(f => f.status === "approved").map(f => (
+      <div key={f.id} className="panel" style={{ border: "2px solid green" }}>
+        {f.vehicles?.immatriculation} — {f.liters} litres
+      </div>
+    ))}
+
+    <h3 style={{ color: "red" }}>Pleins refusés</h3>
+    {fuels.filter(f => f.status === "rejected").map(f => (
+      <div key={f.id} className="panel" style={{ border: "2px solid red" }}>
+        {f.vehicles?.immatriculation} — {f.liters} litres
+      </div>
+    ))}
+  </section>
+)}
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
