@@ -83,7 +83,7 @@ if (receipt) {
     token,
     ...form,
     fuel_date: new Date(form.date).toISOString(),
-    receipt_path
+    receipt_base64
   }
 });
 
