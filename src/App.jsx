@@ -376,7 +376,7 @@ function Dashboard({ session }) {
   });
   const loadData = async () => {
     if (!supabase) return;
-    const [v, p, a, f] = await Promise.all([
+    const [v, p, a, f, pf] = await Promise.all([
       supabase.from("vehicles")
         .select("*", { count: "exact", head: true }),
       supabase.from("fuel_entries")
