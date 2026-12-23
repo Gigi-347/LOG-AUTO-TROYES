@@ -60,16 +60,23 @@ function DriverForm({ token }) {
     setMessage("");
     try {
       if (!supabase) throw new Error("Site non relié à Supabase.");
-      let receipt_path = null;
-      if (receipt) {
-        const ext = receipt.name.split(".").pop().toLowerCase();
-        const path = `${crypto.randomUUID()}.${ext}`;
-        const { error } = await supabase.storage
-          .from("fuel-receipts")
-          .upload(path, receipt, { upsert: false });
-        if (error) throw error;
-        receipt_path = path;
-      }
+      let receipt_base64 = null;
+
+if (receipt) {
+  if (receipt.size > 5 * 1024 * 1024) {
+    throw new Error("La photo ne doit pas dépasser 5 Mo.");
+  }
+
+  const buffer = await receipt.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+
+  receipt_base64 = `data:${receipt.type};base64,${btoa(binary)}`;
+}
       const { data, error } = await supabase.functions.invoke("driver-submit", {
   body: {
     action: "fuel",
