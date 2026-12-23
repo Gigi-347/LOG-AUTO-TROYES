@@ -1148,7 +1148,7 @@ export default function App() {
         ) : !accessChecked ? (
           <div className="panel">Vérification des autorisations…</div>
         ) : authorized ? (
-          <Dashboard session={session} />
+          <Dashboard session={session} onLogout={logout} />
         ) : (
           <div className="panel">
             <h2>Accès non autorisé</h2>
