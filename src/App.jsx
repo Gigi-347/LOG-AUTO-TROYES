@@ -397,7 +397,22 @@ function Dashboard({ session }) {
       anomalies: a.count || 0,
       events: 0
     });
-    setFuels(f.data || []);
+    const fuelsWithReceipts = await Promise.all(
+  (f.data || []).map(async (fuel) => {
+    if (!fuel.receipt_path) return { ...fuel, receipt_url: null };
+
+    const { data } = await supabase.storage
+      .from("fuel-receipts")
+      .createSignedUrl(fuel.receipt_path, 3600);
+
+    return {
+      ...fuel,
+      receipt_url: data?.signedUrl || null
+    };
+  })
+);
+
+setFuels(fuelsWithReceipts);
     const vv = await supabase.from("vehicles")
       .select(`
         id, immatriculation, marque, modele, localisation,
