@@ -336,7 +336,7 @@ function AdminLogin({ onLogin }) {
     </div>
   );
 }
-function Dashboard({ session }) {
+function Dashboard({ session, onLogout }) {
   const [stats, setStats] = useState({
     vehicles: 0, pending: 0, anomalies: 0, events: 0
   });
