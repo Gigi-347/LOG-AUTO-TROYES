@@ -389,6 +389,10 @@ function Dashboard({ session }) {
        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .order("created_at", { ascending: false })
         .limit(8)
+         supabase.from("fuel_entries")
+        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
+        .eq("status", "pending")
+        .order("fuel_date", { ascending: false })
     ]);
     if (v.error || p.error || a.error || f.error) {
       setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
