@@ -1131,7 +1131,7 @@ const validate = async (id, status) => {
         <QrCode size={18} />
         Les QR codes sont disponibles dans les fiches véhicules.
       </div>
-      )}
+      </>}
     </div>
   );
 }
