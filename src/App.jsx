@@ -341,6 +341,8 @@ function Dashboard({ session }) {
     vehicles: 0, pending: 0, anomalies: 0, events: 0
   });
   const [fuels, setFuels] = useState([]);
+  const [selectedFuel, setSelectedFuel] = useState(null);
+  const [showFuelReview, setShowFuelReview] = useState(false);
   const [vehicles, setVehicles] = useState([]);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [vehicleTab, setVehicleTab] = useState("Informations");
@@ -383,7 +385,7 @@ function Dashboard({ session }) {
         .select("*", { count: "exact", head: true })
         .eq("status", "open"),
       supabase.from("fuel_entries")
-       .select("id,created_at,driver_name,liters,status,receipt_path,vehicles(immatriculation)")
+       .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .order("created_at", { ascending: false })
         .limit(8)
     ]);
