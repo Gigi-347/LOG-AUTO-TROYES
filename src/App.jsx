@@ -4,16 +4,13 @@ import {
   Truck, Fuel, CalendarClock, ShieldCheck,
   AlertTriangle, MapPin, LogIn, QrCode
 } from "lucide-react";
-
 const money = (v) =>
   new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR"
   }).format(Number(v || 0));
-
 const dateFR = (v) =>
   v ? new Date(v).toLocaleDateString("fr-FR") : "—";
-
 function Header() {
   return (
     <header className="topbar">
@@ -30,7 +27,6 @@ function Header() {
     </header>
   );
 }
-
 function DriverForm({ token }) {
   const [form, setForm] = useState({
     driver_name: "",
@@ -45,10 +41,8 @@ function DriverForm({ token }) {
   const [vehicle, setVehicle] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-
   useEffect(() => {
     if (!supabase || !token) return;
-
     supabase.functions.invoke("driver-submit", {
       body: { action: "vehicle", token }
     }).then(({ data, error }) => {
@@ -58,38 +52,34 @@ function DriverForm({ token }) {
       setMessage("QR code invalide ou indisponible. Contactez votre responsable.");
     });
   }, [token]);
-
   const update = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
-
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMessage("");
-
     try {
       if (!supabase) throw new Error("Site non relié à Supabase.");
-
       let receipt_path = null;
-
       if (receipt) {
         const ext = receipt.name.split(".").pop().toLowerCase();
         const path = `${crypto.randomUUID()}.${ext}`;
-
         const { error } = await supabase.storage
           .from("fuel-receipts")
           .upload(path, receipt, { upsert: false });
-
         if (error) throw error;
         receipt_path = path;
       }
-
       const { error } = await supabase.functions.invoke("driver-submit", {
-        body: { action: "fuel", token, ...form, receipt_path }
+        body: {
+          action: "fuel",
+          token,
+          ...form,
+          fuel_date: new Date(form.date).toISOString(),
+          receipt_path
+        }
       });
-
       if (error) throw error;
-
       setMessage("Votre plein a été transmis pour validation.");
       setForm({
         driver_name: "",
@@ -107,7 +97,6 @@ function DriverForm({ token }) {
       setBusy(false);
     }
   };
-
   if (!token) {
     return (
       <div className="notice warning">
@@ -115,27 +104,20 @@ function DriverForm({ token }) {
       </div>
     );
   }
-
   if (!vehicle) {
-    return <div className="panel">Vérification du QR code…</div>;
+    return <div className="panel">Vérification du QR code… {message}</div>;
   }
-
   return (
     <div className="driver-wrap">
       <div className="vehicle-banner">
         <div className="vehicle-symbol"><Truck size={25} /></div>
         <div>
           <small>VÉHICULE SÉLECTIONNÉ PAR QR CODE</small>
-          <h2>{vehicle.immatriculation || vehicle.registration}</h2>
-          <p>
-            {vehicle.marque || vehicle.make || ""}
-            {" "}
-            {vehicle.modele || vehicle.model || ""}
-          </p>
+          <h2>{vehicle.immatriculation}</h2>
+          <p>{vehicle.marque || ""} {vehicle.modele || ""}</p>
         </div>
         <span className="tag green">Accès limité</span>
       </div>
-
       <form className="panel form" onSubmit={submit}>
         <div className="section-title">
           <Fuel />
@@ -144,12 +126,10 @@ function DriverForm({ token }) {
             <p>Les informations seront envoyées au modérateur.</p>
           </div>
         </div>
-
         <label>Nom du chauffeur
           <input name="driver_name" value={form.driver_name}
             onChange={update} required />
         </label>
-
         <div className="two">
           <label>Date et heure
             <input type="datetime-local" name="date"
@@ -160,7 +140,6 @@ function DriverForm({ token }) {
               onChange={update} required />
           </label>
         </div>
-
         <div className="three">
           <label>Litres
             <input type="number" step="0.01" min="0.01"
@@ -177,37 +156,31 @@ function DriverForm({ token }) {
               value={form.mileage} onChange={update} required />
           </label>
         </div>
-
         <label>Photo du ticket
           <input type="file" accept="image/*,.pdf"
             onChange={e => setReceipt(e.target.files?.[0] || null)} />
         </label>
-
         <label>Commentaire facultatif
           <textarea name="note" value={form.note}
             onChange={update} rows="2" />
         </label>
-
         <button className="primary full" disabled={busy}>
           {busy ? "Envoi…" : "Envoyer le plein"}
         </button>
-
         {message && <div className="notice">{message}</div>}
       </form>
-
       <div className="panel anomaly">
         <div className="section-title">
           <AlertTriangle />
           <div>
             <h3>Signaler une anomalie</h3>
-            <p>Cette fonction sera activée prochainement.</p>
+            <p>Cette fonction sera activée dans une prochaine étape.</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
 function AdminLogin({ onLogin }) {
   const [step, setStep] = useState("login");
   const [email, setEmail] = useState("");
@@ -216,20 +189,16 @@ function AdminLogin({ onLogin }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-
   const sendCode = async () => {
     setBusy(true);
     setMsg("");
-
     try {
       const cleanEmail = email.trim().toLowerCase();
       if (!cleanEmail) throw new Error("Saisissez votre adresse e-mail.");
-
       const { error } = await supabase.auth.signInWithOtp({
         email: cleanEmail,
         options: { shouldCreateUser: false }
       });
-
       if (error) throw error;
       setMsg("Un nouveau code vient de vous être envoyé par e-mail.");
     } catch (err) {
@@ -238,22 +207,18 @@ function AdminLogin({ onLogin }) {
       setBusy(false);
     }
   };
-
   const login = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg("");
-
     try {
       const cleanEmail = email.trim().toLowerCase();
-
       if (/^\d{8}$/.test(credential.trim())) {
         let result = await supabase.auth.verifyOtp({
           email: cleanEmail,
           token: credential.trim(),
           type: "invite"
         });
-
         if (result.error) {
           result = await supabase.auth.verifyOtp({
             email: cleanEmail,
@@ -261,19 +226,15 @@ function AdminLogin({ onLogin }) {
             type: "email"
           });
         }
-
         if (result.error) throw result.error;
-
         setStep("password");
         setMsg("Code validé. Choisissez votre mot de passe personnel.");
         return;
       }
-
       const { data, error } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: credential
       });
-
       if (error) throw error;
       await onLogin(data.session);
     } catch (err) {
@@ -282,28 +243,22 @@ function AdminLogin({ onLogin }) {
       setBusy(false);
     }
   };
-
   const savePassword = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg("");
-
     try {
       if (password.length < 8) {
         throw new Error("Le mot de passe doit contenir au moins 8 caractères.");
       }
-
       if (password !== confirmPassword) {
         throw new Error("Les deux mots de passe ne correspondent pas.");
       }
-
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-
       const { data, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) throw sessionError;
       if (!data.session) throw new Error("Veuillez vous reconnecter.");
-
       await onLogin(data.session);
     } catch (err) {
       setMsg(err.message || "Impossible d'enregistrer le mot de passe.");
@@ -311,7 +266,6 @@ function AdminLogin({ onLogin }) {
       setBusy(false);
     }
   };
-
   return (
     <div className="panel login">
       <div className="section-title">
@@ -321,7 +275,6 @@ function AdminLogin({ onLogin }) {
           <p>Accès réservé aux personnes autorisées.</p>
         </div>
       </div>
-
       {step === "login" && (
         <form onSubmit={login}>
           <label>Adresse e-mail
@@ -329,19 +282,16 @@ function AdminLogin({ onLogin }) {
               onChange={e => setEmail(e.target.value)}
               placeholder="nom@entreprise.fr" required />
           </label>
-
           <label>Mot de passe ou code temporaire à 8 chiffres
             <input type="password" value={credential}
               onChange={e => setCredential(e.target.value)} required />
           </label>
-
           <button className="primary full"
             disabled={busy || !email || !credential}>
             {busy ? "Vérification…" : "Connexion"}
           </button>
         </form>
       )}
-
       {step === "password" && (
         <form onSubmit={savePassword}>
           <label>Choisir votre mot de passe
@@ -349,32 +299,27 @@ function AdminLogin({ onLogin }) {
               onChange={e => setPassword(e.target.value)}
               minLength="8" required />
           </label>
-
           <label>Confirmer le mot de passe
             <input type="password" value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
               minLength="8" required />
           </label>
-
           <button className="primary full"
             disabled={busy || !password || !confirmPassword}>
             {busy ? "Enregistrement…" : "Enregistrer mon mot de passe"}
           </button>
         </form>
       )}
-
       {step === "login" && (
         <button type="button" className="secondary full"
           onClick={sendCode} disabled={busy || !email}>
           Recevoir un nouveau code par e-mail
         </button>
       )}
-
       {msg && <div className="notice">{msg}</div>}
     </div>
   );
 }
-
 function Dashboard({ session }) {
   const [stats, setStats] = useState({
     vehicles: 0, pending: 0, anomalies: 0, events: 0
@@ -388,10 +333,11 @@ function Dashboard({ session }) {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteBusy, setInviteBusy] = useState(false);
   const [inviteMsg, setInviteMsg] = useState("");
-
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrLink, setQrLink] = useState("");
+  const [qrMsg, setQrMsg] = useState("");
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
-
     supabase.from("moderators")
       .select("role")
       .eq("user_id", session.user.id)
@@ -400,23 +346,57 @@ function Dashboard({ session }) {
         if (!error) setRole(data?.role || "");
       });
   }, [session?.user?.id]);
-
-  const inviteModerator = async (e) => {
-    e.preventDefault();
-    setInviteBusy(true);
-    setInviteMsg("");
-
+  const generateQr = async () => {
+    if (!selectedVehicle || role !== "admin") return;
+    setQrBusy(true);
+    setQrMsg("");
+    setQrLink("");
     try {
       const { data: sessionData, error: sessionError } =
         await supabase.auth.getSession();
-
       if (sessionError) throw sessionError;
-
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
         throw new Error("Session administrateur introuvable. Reconnectez-vous.");
       }
-
+      const { data, error } = await supabase.functions.invoke(
+        "generate-vehicle-qr",
+        {
+          body: { vehicle_id: selectedVehicle.id },
+          headers: { Authorization: `Bearer ${accessToken}` }
+        }
+      );
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (!data?.qr_url) throw new Error("Le lien QR code n'a pas été reçu.");
+      setQrLink(data.qr_url);
+      setQrMsg("QR code créé. Conservez ce lien précieusement.");
+    } catch (error) {
+      setQrMsg(error.message || "Impossible de générer le QR code.");
+    } finally {
+      setQrBusy(false);
+    }
+  };
+  const copyQrLink = async () => {
+    try {
+      await navigator.clipboard.writeText(qrLink);
+      setQrMsg("Lien QR code copié.");
+    } catch {
+      setQrMsg("Copie impossible. Sélectionnez et copiez le lien manuellement.");
+    }
+  };
+  const inviteModerator = async (e) => {
+    e.preventDefault();
+    setInviteBusy(true);
+    setInviteMsg("");
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        throw new Error("Session administrateur introuvable. Reconnectez-vous.");
+      }
       const { data, error } = await supabase.functions.invoke(
         "invite-moderator",
         {
@@ -424,10 +404,8 @@ function Dashboard({ session }) {
           headers: { Authorization: `Bearer ${accessToken}` }
         }
       );
-
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-
       setInviteMsg("Invitation envoyée avec succès.");
       setInviteEmail("");
     } catch (error) {
@@ -436,10 +414,8 @@ function Dashboard({ session }) {
       setInviteBusy(false);
     }
   };
-
   useEffect(() => {
     if (!supabase) return;
-
     (async () => {
       const [v, p, a, f] = await Promise.all([
         supabase.from("vehicles")
@@ -455,21 +431,17 @@ function Dashboard({ session }) {
           .order("created_at", { ascending: false })
           .limit(8)
       ]);
-
       if (v.error || p.error || a.error || f.error) {
         setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
         return;
       }
-
       setStats({
         vehicles: v.count || 0,
         pending: p.count || 0,
         anomalies: a.count || 0,
         events: 0
       });
-
       setFuels(f.data || []);
-
       const vv = await supabase.from("vehicles")
         .select(`
           id, immatriculation, marque, modele, localisation,
@@ -480,18 +452,14 @@ function Dashboard({ session }) {
           date_controle_technique
         `)
         .order("immatriculation");
-
       if (vv.error) {
         setErr("Impossible de charger les véhicules : " + vv.error.message);
         return;
       }
-
       setVehicles(vv.data || []);
     })();
   }, []);
-
   const logout = () => supabase.auth.signOut();
-
   const validate = async (id, status) => {
     const { error } = await supabase.from("fuel_entries")
       .update({
@@ -500,7 +468,6 @@ function Dashboard({ session }) {
         reviewed_at: new Date().toISOString()
       })
       .eq("id", id);
-
     if (error) {
       setErr(error.message);
     } else {
@@ -509,20 +476,51 @@ function Dashboard({ session }) {
       ));
     }
   };
-
   if (selectedVehicle) {
     const v = selectedVehicle;
-
     return (
       <div className="admin">
         <button className="secondary"
-          onClick={() => setSelectedVehicle(null)}>
+          onClick={() => {
+            setSelectedVehicle(null);
+            setQrLink("");
+            setQrMsg("");
+          }}>
           ← Retour au parc automobile
         </button>
-
         <h1>{v.marque} {v.modele}</h1>
         <p className="muted">{v.immatriculation}</p>
-
+        {role === "admin" && (
+          <section className="panel">
+            <div className="section-title">
+              <QrCode />
+              <div>
+                <h3>QR code du véhicule</h3>
+                <p>Créer un accès chauffeur limité à ce véhicule.</p>
+              </div>
+            </div>
+            <button className="primary"
+              onClick={generateQr} disabled={qrBusy}>
+              {qrBusy ? "Création en cours…" : "Générer le QR code"}
+            </button>
+            {qrMsg && <div className="notice">{qrMsg}</div>}
+            {qrLink && (
+              <div style={{ marginTop: "12px" }}>
+                <label>Lien privé du QR code
+                  <input readOnly value={qrLink} />
+                </label>
+                <button className="secondary"
+                  onClick={copyQrLink}>
+                  Copier le lien
+                </button>
+                <p className="muted">
+                  Ce lien donne accès aux déclarations de ce véhicule.
+                  Ne le partagez pas publiquement.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
         <div style={{
           display: "flex", gap: "8px",
           flexWrap: "wrap", margin: "20px 0"
@@ -535,10 +533,8 @@ function Dashboard({ session }) {
             </button>
           ))}
         </div>
-
         <section className="panel">
           <h2>{vehicleTab}</h2>
-
           {vehicleTab === "Informations" && (
             <div>
               <p><b>Immatriculation :</b> {v.immatriculation}</p>
@@ -557,7 +553,6 @@ function Dashboard({ session }) {
               <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
             </div>
           )}
-
           {vehicleTab !== "Informations" && (
             <p className="empty">
               Cette rubrique sera activée dans une prochaine étape.
@@ -567,7 +562,6 @@ function Dashboard({ session }) {
       </div>
     );
   }
-
   return (
     <div className="admin">
       <div className="dash-head">
@@ -578,7 +572,6 @@ function Dashboard({ session }) {
         </div>
         <button className="secondary" onClick={logout}>Déconnexion</button>
       </div>
-
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
@@ -587,7 +580,6 @@ function Dashboard({ session }) {
               <p>Une invitation sécurisée sera envoyée par e-mail.</p>
             </div>
           </div>
-
           <form onSubmit={inviteModerator}>
             <label>Adresse e-mail du modérateur
               <input type="email" value={inviteEmail}
@@ -601,7 +593,6 @@ function Dashboard({ session }) {
           </form>
         </section>
       )}
-
       <div className="stats">
         <div className="stat">
           <span className="stat-icon"><Truck /></span>
@@ -620,9 +611,7 @@ function Dashboard({ session }) {
           <small>Échéances à suivre</small><strong>{stats.events}</strong>
         </div>
       </div>
-
       {err && <div className="notice warning">{err}</div>}
-
       <div className="content-grid">
         <section className="panel">
           <div className="panel-head">
@@ -632,7 +621,6 @@ function Dashboard({ session }) {
             </div>
             <Fuel />
           </div>
-
           {fuels.length === 0 ? (
             <p className="empty">Aucun plein enregistré pour le moment.</p>
           ) : (
@@ -677,7 +665,6 @@ function Dashboard({ session }) {
             </div>
           )}
         </section>
-
         <section className="panel">
           <div className="panel-head">
             <div>
@@ -686,7 +673,6 @@ function Dashboard({ session }) {
             </div>
             <MapPin />
           </div>
-
           {vehicles.length === 0 ? (
             <p className="empty">Aucun véhicule enregistré pour le moment.</p>
           ) : vehicles.map(v => (
@@ -694,6 +680,8 @@ function Dashboard({ session }) {
               onClick={() => {
                 setSelectedVehicle(v);
                 setVehicleTab("Informations");
+                setQrLink("");
+                setQrMsg("");
               }}
               style={{ cursor: "pointer" }}>
               <div className="vehicle-symbol small">
@@ -710,15 +698,14 @@ function Dashboard({ session }) {
           ))}
         </section>
       </div>
-
       <div className="notice info">
         <QrCode size={18} />
-        Les QR codes, les anomalies, les échéances et les relevés mensuels seront ajoutés aux prochaines étapes.
+        Les QR codes sont disponibles dans les fiches véhicules.
+        Les autres rubriques seront ajoutées aux prochaines étapes.
       </div>
     </div>
   );
 }
-
 export default function App() {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
@@ -728,67 +715,54 @@ export default function App() {
     new URLSearchParams(window.location.search).get("v")
       ? "driver" : "admin"
   );
-
   const params = new URLSearchParams(window.location.search);
   const qrToken = params.get("v");
   const admin = params.get("admin") === "1" ||
     window.location.hash === "#admin";
-
   useEffect(() => {
     if (!supabase) {
       setReady(true);
       setAccessChecked(true);
       return;
     }
-
     let active = true;
-
     const checkAccess = async (currentSession) => {
       if (!active) return;
-
       setSession(currentSession);
       setAuthorized(false);
       setAccessChecked(false);
-
       if (!currentSession) {
         setAccessChecked(true);
         return;
       }
-
       const { data, error } = await supabase
         .from("moderators")
         .select("role")
         .eq("user_id", currentSession.user.id)
         .maybeSingle();
-
       if (!active) return;
-
       setAuthorized(
         !error && ["admin", "moderator"].includes(data?.role)
       );
       setAccessChecked(true);
     };
-
     supabase.auth.getSession().then(({ data }) => {
       if (active) {
         setReady(true);
         checkAccess(data.session);
       }
     });
-
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((event, currentSession) => {
       if (event === "SIGNED_IN") return;
       checkAccess(currentSession);
     });
-
     return () => {
       active = false;
       subscription.unsubscribe();
     };
   }, []);
-
   const logout = async () => {
     if (supabase) await supabase.auth.signOut();
     setSession(null);
@@ -796,7 +770,6 @@ export default function App() {
     setMode("driver");
     history.replaceState(null, "", window.location.pathname);
   };
-
   return (
     <>
       <Header />
@@ -825,13 +798,11 @@ export default function App() {
             </div>
             <AdminLogin onLogin={async (newSession) => {
               setSession(newSession);
-
               const { data, error } = await supabase
                 .from("moderators")
                 .select("role")
                 .eq("user_id", newSession.user.id)
                 .maybeSingle();
-
               setAuthorized(
                 !error && ["admin", "moderator"].includes(data?.role)
               );
@@ -852,7 +823,6 @@ export default function App() {
           </div>
         )}
       </main>
-
       <footer>
         LOG AUTO TROYES · Gestion sécurisée du parc automobile
       </footer>
