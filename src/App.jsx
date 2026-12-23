@@ -841,7 +841,7 @@ const validate = async (id, status) => {
   Déconnexion
 </button>
       </div>
-      {activeSection === "Tableau de bord" && (
+      {activeSection === "Tableau de bord" && <>
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
