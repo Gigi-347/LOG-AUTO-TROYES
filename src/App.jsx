@@ -70,16 +70,25 @@ function DriverForm({ token }) {
         if (error) throw error;
         receipt_path = path;
       }
-      const { error } = await supabase.functions.invoke("driver-submit", {
-        body: {
-          action: "fuel",
-          token,
-          ...form,
-          fuel_date: new Date(form.date).toISOString(),
-          receipt_path
-        }
-      });
-      if (error) throw error;
+      const { data, error } = await supabase.functions.invoke("driver-submit", {
+  body: {
+    action: "fuel",
+    token,
+    ...form,
+    fuel_date: new Date(form.date).toISOString(),
+    receipt_path
+  }
+});
+
+if (error) {
+  let details = "";
+  try {
+    const response = await error.context.json();
+    details = response?.error || "";
+  } catch {}
+  throw new Error(details || "Erreur lors de l'envoi du plein.");
+}
+if (data?.error) throw new Error(data.error);
       setMessage("Votre plein a été transmis pour validation.");
       setForm({
         driver_name: "",
