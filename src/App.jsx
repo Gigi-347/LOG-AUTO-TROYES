@@ -41,6 +41,8 @@ function DriverForm({ token }) {
   const [vehicle, setVehicle] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [ticketNumber, setTicketNumber] = useState(null);
+const [showTicketPopup, setShowTicketPopup] = useState(false);
   useEffect(() => {
     if (!supabase || !token) return;
     supabase.functions.invoke("driver-submit", {
@@ -96,9 +98,9 @@ if (error) {
   throw new Error(details || "Erreur lors de l'envoi du plein.");
 }
 if (data?.error) throw new Error(data.error);
-      setMessage(
-  data?.message || "Votre plein a été transmis pour validation."
-);
+      setMessage("");
+setTicketNumber(data?.ticket_number);
+setShowTicketPopup(true);
       setForm({
         driver_name: "",
         date: new Date().toISOString().slice(0, 16),
@@ -127,6 +129,49 @@ if (data?.error) throw new Error(data.error);
   }
   return (
     <div className="driver-wrap">
+      {showTicketPopup && (
+  <div style={{
+    position: "fixed",
+    inset: 0,
+    background: "rgba(0,0,0,0.65)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 9999,
+    padding: "20px"
+  }}>
+    <div style={{
+      background: "white",
+      color: "#222",
+      padding: "30px",
+      borderRadius: "16px",
+      maxWidth: "420px",
+      width: "100%",
+      textAlign: "center",
+      boxShadow: "0 10px 40px rgba(0,0,0,0.3)"
+    }}>
+      <h2>Plein enregistré !</h2>
+      <p>Votre numéro de ticket est :</p>
+      <div style={{
+        fontSize: "48px",
+        fontWeight: "bold",
+        margin: "20px 0"
+      }}>
+        {String(ticketNumber).padStart(3, "0")}
+      </div>
+      <p>Inscrivez ce numéro sur votre ticket de carburant.</p>
+      <button
+        className="primary full"
+        onClick={() => {
+          setShowTicketPopup(false);
+          setTicketNumber(null);
+        }}
+      >
+        VALIDER
+      </button>
+    </div>
+  </div>
+)}
       <div className="vehicle-banner">
         <div className="vehicle-symbol"><Truck size={25} /></div>
         <div>
