@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import {
   Truck, Fuel, CalendarClock, ShieldCheck,
-  AlertTriangle, MapPin, LogIn, QrCode
+  AlertTriangle, MapPin, LogIn, QrCode, Plus, X
 } from "lucide-react";
 const money = (v) =>
   new Intl.NumberFormat("fr-FR", {
@@ -122,7 +122,7 @@ function DriverForm({ token }) {
         <div className="section-title">
           <Fuel />
           <div>
-            <h3>Déclarer un plein</h3>
+            <h3>Déclarer un plein complet</h3>
             <p>Les informations seront envoyées au modérateur.</p>
           </div>
         </div>
@@ -336,6 +336,69 @@ function Dashboard({ session }) {
   const [qrBusy, setQrBusy] = useState(false);
   const [qrLink, setQrLink] = useState("");
   const [qrMsg, setQrMsg] = useState("");
+  const [showAddVehicle, setShowAddVehicle] = useState(false);
+  const [vehicleBusy, setVehicleBusy] = useState(false);
+  const [vehicleMsg, setVehicleMsg] = useState("");
+  const [newVehicle, setNewVehicle] = useState({
+    immatriculation: "",
+    marque: "",
+    modele: "",
+    kilometrage: "",
+    lieu_stationnement: "",
+    plaque_militaire: "",
+    categorie: "",
+    date_mise_en_service: "",
+    etat_service: "En service",
+    stationnement_habituel: "",
+    unite_proprietaire: "",
+    unite_detentrice: "",
+    date_visite_periodique: "",
+    date_controle_technique: ""
+  });
+  const loadData = async () => {
+    if (!supabase) return;
+    const [v, p, a, f] = await Promise.all([
+      supabase.from("vehicles")
+        .select("*", { count: "exact", head: true }),
+      supabase.from("fuel_entries")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "pending"),
+      supabase.from("anomalies")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "open"),
+      supabase.from("fuel_entries")
+        .select("id,created_at,driver_name,liters,total_price,status,vehicles(immatriculation)")
+        .order("created_at", { ascending: false })
+        .limit(8)
+    ]);
+    if (v.error || p.error || a.error || f.error) {
+      setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
+      return;
+    }
+    setStats({
+      vehicles: v.count || 0,
+      pending: p.count || 0,
+      anomalies: a.count || 0,
+      events: 0
+    });
+    setFuels(f.data || []);
+    const vv = await supabase.from("vehicles")
+      .select(`
+        id, immatriculation, marque, modele, localisation,
+        lieu_stationnement, kilometrage, plaque_militaire,
+        categorie, date_mise_en_service, etat_service,
+        stationnement_habituel, unite_proprietaire,
+        unite_detentrice, date_visite_periodique,
+        date_controle_technique
+      `)
+      .order("immatriculation");
+    if (vv.error) {
+      setErr("Impossible de charger les véhicules : " + vv.error.message);
+      return;
+    }
+    setVehicles(vv.data || []);
+    setErr("");
+  };
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
@@ -346,6 +409,95 @@ function Dashboard({ session }) {
         if (!error) setRole(data?.role || "");
       });
   }, [session?.user?.id]);
+  useEffect(() => {
+    loadData();
+  }, []);
+  useEffect(() => {
+    if (!supabase) return;
+    const channel = supabase
+      .channel("dashboard-actualisation")
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "vehicles"
+      }, loadData)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "fuel_entries"
+      }, loadData)
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+  const updateNewVehicle = (e) => {
+    setNewVehicle({
+      ...newVehicle,
+      [e.target.name]: e.target.value
+    });
+  };
+  const addVehicle = async (e) => {
+    e.preventDefault();
+    setVehicleBusy(true);
+    setVehicleMsg("");
+    try {
+      if (!supabase) throw new Error("Connexion à Supabase indisponible.");
+      const registration = newVehicle.immatriculation.trim().toUpperCase();
+      if (!registration) throw new Error("L'immatriculation est obligatoire.");
+      const mileage = Number(newVehicle.kilometrage);
+      if (!Number.isSafeInteger(mileage) || mileage < 0) {
+        throw new Error("Le kilométrage doit être un nombre entier positif.");
+      }
+      const payload = {
+        immatriculation: registration,
+        marque: newVehicle.marque.trim(),
+        modele: newVehicle.modele.trim(),
+        kilometrage: mileage,
+        lieu_stationnement: newVehicle.lieu_stationnement.trim() || null,
+        plaque_militaire: newVehicle.plaque_militaire.trim() || null,
+        categorie: newVehicle.categorie.trim() || null,
+        date_mise_en_service: newVehicle.date_mise_en_service || null,
+        etat_service: newVehicle.etat_service || null,
+        stationnement_habituel: newVehicle.stationnement_habituel.trim() || null,
+        unite_proprietaire: newVehicle.unite_proprietaire.trim() || null,
+        unite_detentrice: newVehicle.unite_detentrice.trim() || null,
+        date_visite_periodique: newVehicle.date_visite_periodique || null,
+        date_controle_technique: newVehicle.date_controle_technique || null
+      };
+      const { data, error } = await supabase
+        .from("vehicles")
+        .insert(payload)
+        .select()
+        .single();
+      if (error) throw error;
+      await loadData();
+      setSelectedVehicle(data);
+      setVehicleTab("Informations");
+      setShowAddVehicle(false);
+      setNewVehicle({
+        immatriculation: "",
+        marque: "",
+        modele: "",
+        kilometrage: "",
+        lieu_stationnement: "",
+        plaque_militaire: "",
+        categorie: "",
+        date_mise_en_service: "",
+        etat_service: "En service",
+        stationnement_habituel: "",
+        unite_proprietaire: "",
+        unite_detentrice: "",
+        date_visite_periodique: "",
+        date_controle_technique: ""
+      });
+      setVehicleMsg("Véhicule enregistré.");
+    } catch (error) {
+      setVehicleMsg(error.message || "Impossible d'ajouter le véhicule.");
+    } finally {
+      setVehicleBusy(false);
+    }
+  };
   const generateQr = async () => {
     if (!selectedVehicle || role !== "admin") return;
     setQrBusy(true);
@@ -370,7 +522,7 @@ function Dashboard({ session }) {
       if (data?.error) throw new Error(data.error);
       if (!data?.qr_url) throw new Error("Le lien QR code n'a pas été reçu.");
       setQrLink(data.qr_url);
-      setQrMsg("QR code créé. Conservez ce lien précieusement.");
+      setQrMsg("Lien d'accès chauffeur créé. Conservez-le précieusement.");
     } catch (error) {
       setQrMsg(error.message || "Impossible de générer le QR code.");
     } finally {
@@ -414,53 +566,8 @@ function Dashboard({ session }) {
       setInviteBusy(false);
     }
   };
-  useEffect(() => {
-    if (!supabase) return;
-    (async () => {
-      const [v, p, a, f] = await Promise.all([
-        supabase.from("vehicles")
-          .select("*", { count: "exact", head: true }),
-        supabase.from("fuel_entries")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "pending"),
-        supabase.from("anomalies")
-          .select("*", { count: "exact", head: true })
-          .eq("status", "open"),
-        supabase.from("fuel_entries")
-          .select("id,created_at,driver_name,liters,total_price,status,vehicles(immatriculation)")
-          .order("created_at", { ascending: false })
-          .limit(8)
-      ]);
-      if (v.error || p.error || a.error || f.error) {
-        setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
-        return;
-      }
-      setStats({
-        vehicles: v.count || 0,
-        pending: p.count || 0,
-        anomalies: a.count || 0,
-        events: 0
-      });
-      setFuels(f.data || []);
-      const vv = await supabase.from("vehicles")
-        .select(`
-          id, immatriculation, marque, modele, localisation,
-          lieu_stationnement, kilometrage, plaque_militaire,
-          categorie, date_mise_en_service, etat_service,
-          stationnement_habituel, unite_proprietaire,
-          unite_detentrice, date_visite_periodique,
-          date_controle_technique
-        `)
-        .order("immatriculation");
-      if (vv.error) {
-        setErr("Impossible de charger les véhicules : " + vv.error.message);
-        return;
-      }
-      setVehicles(vv.data || []);
-    })();
-  }, []);
-  const logout = () => supabase.auth.signOut();
   const validate = async (id, status) => {
+    setErr("");
     const { error } = await supabase.from("fuel_entries")
       .update({
         status,
@@ -469,13 +576,12 @@ function Dashboard({ session }) {
       })
       .eq("id", id);
     if (error) {
-      setErr(error.message);
+      setErr("Validation impossible : " + error.message);
     } else {
-      setFuels(rows => rows.map(x =>
-        x.id === id ? { ...x, status } : x
-      ));
+      await loadData();
     }
   };
+  const logout = () => supabase.auth.signOut();
   if (selectedVehicle) {
     const v = selectedVehicle;
     return (
@@ -509,8 +615,7 @@ function Dashboard({ session }) {
                 <label>Lien privé du QR code
                   <input readOnly value={qrLink} />
                 </label>
-                <button className="secondary"
-                  onClick={copyQrLink}>
+                <button className="secondary" onClick={copyQrLink}>
                   Copier le lien
                 </button>
                 <p className="muted">
@@ -541,7 +646,7 @@ function Dashboard({ session }) {
               <p><b>Marque :</b> {v.marque}</p>
               <p><b>Modèle :</b> {v.modele}</p>
               <p><b>Localisation :</b> {v.lieu_stationnement || v.localisation || "Non renseignée"}</p>
-              <p><b>Kilométrage :</b> {v.kilometrage ?? "Non renseigné"}</p>
+              <p><b>Kilométrage :</b> {v.kilometrage ?? "Non renseigné"} km</p>
               <p><b>Plaque militaire :</b> {v.plaque_militaire || "Non renseignée"}</p>
               <p><b>Catégorie :</b> {v.categorie || "Non renseignée"}</p>
               <p><b>Date de mise en service :</b> {dateFR(v.date_mise_en_service)}</p>
@@ -612,96 +717,197 @@ function Dashboard({ session }) {
         </div>
       </div>
       {err && <div className="notice warning">{err}</div>}
-      <div className="content-grid">
-        <section className="panel">
-          <div className="panel-head">
-            <div>
-              <h3>Derniers pleins déclarés</h3>
-              <p>Validation des déclarations chauffeurs</p>
-            </div>
-            <Fuel />
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <h3>Parc automobile</h3>
+            <p>Ajouter et consulter les véhicules.</p>
           </div>
-          {fuels.length === 0 ? (
-            <p className="empty">Aucun plein enregistré pour le moment.</p>
-          ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Date</th><th>Véhicule</th><th>Chauffeur</th>
-                    <th>Litres</th><th>Total</th><th>Statut / action</th>
+          <Truck />
+        </div>
+        <button className="primary"
+          onClick={() => {
+            setShowAddVehicle(!showAddVehicle);
+            setVehicleMsg("");
+          }}>
+          {showAddVehicle ? <X size={17} /> : <Plus size={17} />}
+          {showAddVehicle ? "Fermer le formulaire" : "Ajouter un véhicule"}
+        </button>
+        {showAddVehicle && (
+          <form className="form" onSubmit={addVehicle}
+            style={{ marginTop: "18px" }}>
+            <h3>Informations du véhicule</h3>
+            <div className="two">
+              <label>Immatriculation *
+                <input name="immatriculation"
+                  value={newVehicle.immatriculation}
+                  onChange={updateNewVehicle}
+                  placeholder="AB-123-CD" required />
+              </label>
+              <label>Kilométrage initial *
+                <input type="number" min="0" step="1"
+                  name="kilometrage"
+                  value={newVehicle.kilometrage}
+                  onChange={updateNewVehicle}
+                  placeholder="35000" required />
+              </label>
+            </div>
+            <div className="two">
+              <label>Marque
+                <input name="marque" value={newVehicle.marque}
+                  onChange={updateNewVehicle} />
+              </label>
+              <label>Modèle
+                <input name="modele" value={newVehicle.modele}
+                  onChange={updateNewVehicle} />
+              </label>
+            </div>
+            <div className="two">
+              <label>Lieu de stationnement
+                <input name="lieu_stationnement"
+                  value={newVehicle.lieu_stationnement}
+                  onChange={updateNewVehicle} />
+              </label>
+              <label>Plaque militaire
+                <input name="plaque_militaire"
+                  value={newVehicle.plaque_militaire}
+                  onChange={updateNewVehicle} />
+              </label>
+            </div>
+            <div className="two">
+              <label>Catégorie
+                <input name="categorie" value={newVehicle.categorie}
+                  onChange={updateNewVehicle} />
+              </label>
+              <label>État de service
+                <select name="etat_service"
+                  value={newVehicle.etat_service}
+                  onChange={updateNewVehicle}>
+                  <option value="En service">En service</option>
+                  <option value="Immobilisé">Immobilisé</option>
+                  <option value="Hors service">Hors service</option>
+                </select>
+              </label>
+            </div>
+            <label>Date de mise en service
+              <input type="date" name="date_mise_en_service"
+                value={newVehicle.date_mise_en_service}
+                onChange={updateNewVehicle} />
+            </label>
+            <div className="two">
+              <label>Unité propriétaire
+                <input name="unite_proprietaire"
+                  value={newVehicle.unite_proprietaire}
+                  onChange={updateNewVehicle} />
+              </label>
+              <label>Unité détentrice
+                <input name="unite_detentrice"
+                  value={newVehicle.unite_detentrice}
+                  onChange={updateNewVehicle} />
+              </label>
+            </div>
+            <label>Stationnement habituel
+              <input name="stationnement_habituel"
+                value={newVehicle.stationnement_habituel}
+                onChange={updateNewVehicle} />
+            </label>
+            <div className="two">
+              <label>Date de visite périodique
+                <input type="date" name="date_visite_periodique"
+                  value={newVehicle.date_visite_periodique}
+                  onChange={updateNewVehicle} />
+              </label>
+              <label>Date de contrôle technique
+                <input type="date" name="date_controle_technique"
+                  value={newVehicle.date_controle_technique}
+                  onChange={updateNewVehicle} />
+              </label>
+            </div>
+            <button className="primary full" disabled={vehicleBusy}>
+              {vehicleBusy ? "Enregistrement…" : "Enregistrer le véhicule"}
+            </button>
+            {vehicleMsg && <div className="notice">{vehicleMsg}</div>}
+          </form>
+        )}
+        {vehicles.length === 0 ? (
+          <p className="empty">Aucun véhicule enregistré pour le moment.</p>
+        ) : vehicles.map(v => (
+          <div className="vehicle-row" key={v.id}
+            onClick={() => {
+              setSelectedVehicle(v);
+              setVehicleTab("Informations");
+              setQrLink("");
+              setQrMsg("");
+            }}
+            style={{ cursor: "pointer" }}>
+            <div className="vehicle-symbol small">
+              <Truck size={18} />
+            </div>
+            <div>
+              <b>{v.immatriculation}</b>
+              <small>{v.marque || ""} {v.modele || ""}</small>
+            </div>
+            <span className="location">
+              {v.kilometrage ?? "—"} km
+            </span>
+          </div>
+        ))}
+      </section>
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <h3>Derniers pleins déclarés</h3>
+            <p>Validation des déclarations chauffeurs</p>
+          </div>
+          <Fuel />
+        </div>
+        {fuels.length === 0 ? (
+          <p className="empty">Aucun plein enregistré pour le moment.</p>
+        ) : (
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Véhicule</th><th>Chauffeur</th>
+                  <th>Litres</th><th>Total</th><th>Statut / action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fuels.map(f => (
+                  <tr key={f.id}>
+                    <td>{dateFR(f.created_at)}</td>
+                    <td>{f.vehicles?.immatriculation || "—"}</td>
+                    <td>{f.driver_name}</td>
+                    <td>{f.liters} L</td>
+                    <td>{money(f.total_price)}</td>
+                    <td>
+                      {f.status === "pending" ? (
+                        <div className="actions">
+                          <button className="mini approve"
+                            onClick={() => validate(f.id, "approved")}>
+                            Valider
+                          </button>
+                          <button className="mini reject"
+                            onClick={() => validate(f.id, "rejected")}>
+                            Refuser
+                          </button>
+                        </div>
+                      ) : (
+                        <span className={"tag " + (f.status === "approved" ? "green" : "red")}>
+                          {f.status === "approved" ? "Validé" : "Refusé"}
+                        </span>
+                      )}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {fuels.map(f => (
-                    <tr key={f.id}>
-                      <td>{dateFR(f.created_at)}</td>
-                      <td>{f.vehicles?.immatriculation || "—"}</td>
-                      <td>{f.driver_name}</td>
-                      <td>{f.liters} L</td>
-                      <td>{money(f.total_price)}</td>
-                      <td>
-                        {f.status === "pending" ? (
-                          <div className="actions">
-                            <button className="mini approve"
-                              onClick={() => validate(f.id, "approved")}>
-                              Valider
-                            </button>
-                            <button className="mini reject"
-                              onClick={() => validate(f.id, "rejected")}>
-                              Refuser
-                            </button>
-                          </div>
-                        ) : (
-                          <span className={"tag " + (f.status === "approved" ? "green" : "red")}>
-                            {f.status === "approved" ? "Validé" : "Refusé"}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-        <section className="panel">
-          <div className="panel-head">
-            <div>
-              <h3>Parc automobile</h3>
-              <p>Choisissez un véhicule pour ouvrir sa fiche.</p>
-            </div>
-            <MapPin />
+                ))}
+              </tbody>
+            </table>
           </div>
-          {vehicles.length === 0 ? (
-            <p className="empty">Aucun véhicule enregistré pour le moment.</p>
-          ) : vehicles.map(v => (
-            <div className="vehicle-row" key={v.id}
-              onClick={() => {
-                setSelectedVehicle(v);
-                setVehicleTab("Informations");
-                setQrLink("");
-                setQrMsg("");
-              }}
-              style={{ cursor: "pointer" }}>
-              <div className="vehicle-symbol small">
-                <Truck size={18} />
-              </div>
-              <div>
-                <b>{v.immatriculation}</b>
-                <small>{v.marque || ""} {v.modele || ""}</small>
-              </div>
-              <span className="location">
-                {v.lieu_stationnement || v.localisation || "Non renseigné"}
-              </span>
-            </div>
-          ))}
-        </section>
-      </div>
+        )}
+      </section>
       <div className="notice info">
         <QrCode size={18} />
         Les QR codes sont disponibles dans les fiches véhicules.
-        Les autres rubriques seront ajoutées aux prochaines étapes.
       </div>
     </div>
   );
