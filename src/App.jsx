@@ -434,7 +434,7 @@ function Dashboard({ session, onLogout }) {
         .select("*", { count: "exact", head: true })
         .eq("status", "open"),
       supabase.from("fuel_entries")
-       .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
+       .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,ticket_number,ticket_month,vehicles(immatriculation)")
         .order("created_at", { ascending: false }),
 supabase.from("fuel_entries")
         .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
