@@ -148,7 +148,8 @@ function DriverForm({ token }) {
           mileage: form.mileage,
           station: form.station,
           note: observations,
-          receipt_base64
+          receipt_base64,
+ticket_status: ticketStatus
         }
       });
 
