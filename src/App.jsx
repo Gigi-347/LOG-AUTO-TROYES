@@ -1187,7 +1187,7 @@ const validate = async (id, status) => {
       textAlign: "left",
       border: "2px solid #d97706"
     }}
-    onClick={() => setSelectedFuel(f)}
+    onClick={() => setSelectedFuel(fuel)}
   >
     <strong>{f.vehicles?.immatriculation || "Véhicule"}</strong>
     <p>{f.liters} litres · {f.mileage} km</p>
