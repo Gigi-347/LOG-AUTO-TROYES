@@ -1207,7 +1207,43 @@ const validate = async (id, status) => {
     ))}
   </section>
 )}
+{selectedFuel && (
+  <div style={{
+    position: "fixed",
+    inset: 0,
+    zIndex: 10000,
+    background: "rgba(0,0,0,0.7)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "15px"
+  }}>
+    <div className="panel" style={{
+      background: "white",
+      width: "100%",
+      maxWidth: "600px",
+      maxHeight: "90vh",
+      overflowY: "auto",
+      padding: "20px"
+    }}>
+      <h2>Détails du plein à vérifier</h2>
+      <p><b>Véhicule :</b> {selectedFuel.vehicles?.immatriculation || "Non renseigné"}</p>
+      <p><b>Chauffeur :</b> {selectedFuel.driver_name}</p>
+      <p><b>Date :</b> {dateFR(selectedFuel.fuel_date || selectedFuel.created_at)}</p>
+      <p><b>Litres :</b> {selectedFuel.liters}</p>
+      <p><b>Kilométrage :</b> {selectedFuel.mileage} km</p>
+      <p><b>Station :</b> {selectedFuel.station}</p>
+      <p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
+      <p><b>Ticket :</b> {selectedFuel.ticket_status || "Non renseigné"}</p>
 
+      <button className="secondary"
+        onClick={() => setSelectedFuel(null)}>
+        Fermer
+      </button>
+    </div>
+  </div>
+)}
+      
 {activeSection === "Tableau de bord" && <>
       {role === "admin" && (
         <section className="panel">
