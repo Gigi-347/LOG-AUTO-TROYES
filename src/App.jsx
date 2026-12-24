@@ -422,6 +422,101 @@ function Dashboard({ session, onLogout }) {
     date_controle_technique: ""
   });
   const [activeSection, setActiveSection] = useState("Tableau de bord");
+  const [rdMonth, setRdMonth] = useState(
+  new Date().toISOString().slice(0, 7)
+);
+  const generateMonthlyRD = async () => {
+  const [year, month] = rdMonth.split("-").map(Number);
+
+  const start = new Date(year, month - 1, 1);
+  const end = new Date(year, month, 1);
+
+  const { data, error } = await supabase
+    .from("fuel_entries")
+    .select("fuel_date, liters, mileage, ticket_number, vehicles(immatriculation)")
+    .eq("status", "approved")
+    .gte("fuel_date", start.toISOString())
+    .lt("fuel_date", end.toISOString());
+
+  if (error) {
+    setErr("Impossible de récupérer le RD : " + error.message);
+    return;
+  }
+
+  const rows = (data || []).sort((a, b) => {
+    const plateA = a.vehicles?.immatriculation || "";
+    const plateB = b.vehicles?.immatriculation || "";
+
+    return plateA.localeCompare(plateB) ||
+      new Date(b.fuel_date) - new Date(a.fuel_date);
+  });
+
+  if (rows.length === 0) {
+    setErr("Aucun plein validé pour ce mois.");
+    return;
+  }
+
+  const escapeHTML = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+  const lines = rows.map(f => `
+    <tr>
+      <td>${escapeHTML(f.vehicles?.immatriculation || "—")}</td>
+      <td>${new Date(f.fuel_date).toLocaleDateString("fr-FR")}</td>
+      <td>${escapeHTML(f.liters)} L</td>
+      <td>${escapeHTML(f.mileage)} km</td>
+      <td>${escapeHTML(String(f.ticket_number ?? "").padStart(3, "0"))}</td>
+    </tr>
+  `).join("");
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    setErr("Autorisez les fenêtres pop-up pour créer le PDF.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <html>
+      <head>
+        <title>RD mensuel ${rdMonth}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 25px; }
+          h1 { text-align: center; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+          th { background: #eee; }
+        </style>
+      </head>
+      <body>
+        <h1>RELEVÉ DE DISTRIBUTION MENSUEL</h1>
+        <p>Mois : ${rdMonth}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Immatriculation</th>
+              <th>Date</th>
+              <th>Litres</th>
+              <th>Kilométrage</th>
+              <th>N° ticket</th>
+            </tr>
+          </thead>
+          <tbody>${lines}</tbody>
+        </table>
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+};
   const loadData = async () => {
     if (!supabase) return;
     const [v, p, a, f, pf] = await Promise.all([
@@ -847,6 +942,29 @@ const validate = async (id, status) => {
   <section className="panel">
     <h2>ESSENCE</h2>
     <p>Registre complet des déclarations de carburant.</p>
+    <div style={{
+  display: "flex",
+  gap: "12px",
+  alignItems: "center",
+  flexWrap: "wrap",
+  margin: "20px 0"
+}}>
+  <label>
+    Mois du RD :
+    <input
+      type="month"
+      value={rdMonth}
+      onChange={e => setRdMonth(e.target.value)}
+    />
+  </label>
+
+  <button
+    className="primary"
+    onClick={generateMonthlyRD}
+  >
+    PDF du RD mensuel
+  </button>
+</div>
 
     <h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
     {fuels.filter(f => f.status === "pending").map(f => (
