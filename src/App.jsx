@@ -821,22 +821,29 @@ const validate = async (id, status) => {
         <div>
           <div className="section-tabs">
   <button
+    className={activeSection === "Tableau de bord" ? "primary" : "secondary"}
+    onClick={() => setActiveSection("Tableau de bord")}
+  >
+    TABLEAU DE BORD
+  </button>
+
+  <button
     className={activeSection === "ESSENCE" ? "primary" : "secondary"}
     onClick={() => setActiveSection("ESSENCE")}
   >
     ESSENCE
   </button>
 </div>
-          <p className="eyebrow">VUE D'ENSEMBLE</p>
-          <h1>Tableau de bord</h1>
-          <p className="muted">Suivi de votre parc automobile</p>
-        </div>
-        <button className="secondary" onClick={onLogout}>
+<p className="eyebrow">VUE D'ENSEMBLE</p>
+<h1>Tableau de bord</h1>
+<p className="muted">Suivi de votre parc automobile</p>
+</div>
+<button className="secondary" onClick={onLogout}>
   Déconnexion
 </button>
-      </div>
-      {activeSection === "Tableau de bord" && <>
-        {activeSection === "ESSENCE" && (
+</div>
+
+{activeSection === "ESSENCE" && (
   <section className="panel">
     <h2>ESSENCE</h2>
     <p>Registre complet des déclarations de carburant.</p>
@@ -863,13 +870,8 @@ const validate = async (id, status) => {
     ))}
   </section>
 )}
-        
-    className={activeSection === "Tableau de bord" ? "primary" : "secondary"}
-    onClick={() => setActiveSection("Tableau de bord")}
-  >
-    TABLEAU DE BORD
-  </button>
-  <button
+
+{activeSection === "Tableau de bord" && <>
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
