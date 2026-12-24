@@ -27,24 +27,39 @@ function Header() {
     </header>
   );
 }
+
 function DriverForm({ token }) {
+  const localDateTime = () => {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now.getTime() - offset).toISOString().slice(0, 16);
+  };
+
   const [form, setForm] = useState({
     driver_name: "",
-    date: new Date().toISOString().slice(0, 16),
+    date: localDateTime(),
     liters: "",
-    total_price: "",
     mileage: "",
     station: "",
+    fuel_type: "Gasoil",
+    location: "",
+    card: "SCHELL",
+    mission: "",
     note: ""
   });
+
   const [receipt, setReceipt] = useState(null);
+  const [ticketStatus, setTicketStatus] = useState("");
+  const [showNoTicketPopup, setShowNoTicketPopup] = useState(false);
   const [vehicle, setVehicle] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [ticketNumber, setTicketNumber] = useState(null);
-const [showTicketPopup, setShowTicketPopup] = useState(false);
+  const [showTicketPopup, setShowTicketPopup] = useState(false);
+
   useEffect(() => {
     if (!supabase || !token) return;
+
     supabase.functions.invoke("driver-submit", {
       body: { action: "vehicle", token }
     }).then(({ data, error }) => {
@@ -54,69 +69,126 @@ const [showTicketPopup, setShowTicketPopup] = useState(false);
       setMessage("QR code invalide ou indisponible. Contactez votre responsable.");
     });
   }, [token]);
-  const update = (e) =>
+
+  const update = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const choosePhoto = (e, type) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setMessage("Merci de sélectionner une photo.");
+      return;
+    }
+
+    setReceipt(file);
+    setTicketStatus(type);
+    setShowNoTicketPopup(false);
+    setMessage("");
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMessage("");
+
     try {
       if (!supabase) throw new Error("Site non relié à Supabase.");
+      if (!ticketStatus) {
+        throw new Error("Veuillez choisir une photo ou signaler l'absence de ticket.");
+      }
+
       let receipt_base64 = null;
 
-if (receipt) {
-  if (receipt.size > 5 * 1024 * 1024) {
-    throw new Error("La photo ne doit pas dépasser 5 Mo.");
-  }
+      if (receipt) {
+        if (receipt.size > 5 * 1024 * 1024) {
+          throw new Error("La photo ne doit pas dépasser 5 Mo.");
+        }
 
-  const buffer = await receipt.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
+        const buffer = await receipt.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
 
-  bytes.forEach((byte) => {
-    binary += String.fromCharCode(byte);
-  });
+        bytes.forEach((byte) => {
+          binary += String.fromCharCode(byte);
+        });
 
-  receipt_base64 = `data:${receipt.type};base64,${btoa(binary)}`;
-}
+        receipt_base64 = `data:${receipt.type};base64,${btoa(binary)}`;
+      }
+
+      const automaticNotes = [];
+
+      if (form.card === "PERSO") {
+        automaticNotes.push("⚠️🚨 DOSSIER REMBOURSEMENT ⚠️🚨");
+      }
+
+      if (ticketStatus === "forgot") {
+        automaticNotes.push("Pas de ticket et j’ai pas pris de photo de la pompe.");
+      }
+
+      const observations = [
+        form.note.trim(),
+        ...automaticNotes,
+        `Type de carburant : ${form.fuel_type}`,
+        `Carte : ${form.card}`,
+        `Lieu du plein : ${form.location}`,
+        `Code mission : ${form.mission}`
+      ].filter(Boolean).join("\n");
+
       const { data, error } = await supabase.functions.invoke("driver-submit", {
-  body: {
-    action: "fuel",
-    token,
-    ...form,
-    fuel_date: new Date(form.date).toISOString(),
-    receipt_base64
-  }
-});
+        body: {
+          action: "fuel",
+          token,
+          driver_name: form.driver_name,
+          fuel_date: new Date(form.date).toISOString(),
+          liters: form.liters,
+          total_price: 0,
+          mileage: form.mileage,
+          station: form.station,
+          note: observations,
+          receipt_base64
+        }
+      });
 
-if (error) {
-  let details = "";
-  try {
-    const response = await error.context.json();
-    details = response?.error || "";
-  } catch {}
-  throw new Error(details || "Erreur lors de l'envoi du plein.");
-}
-if (data?.error) throw new Error(data.error);
+      if (error) {
+        let details = "";
+        try {
+          const response = await error.context.json();
+          details = response?.error || "";
+        } catch {}
+        throw new Error(details || "Erreur lors de l'envoi du plein.");
+      }
+
+      if (data?.error) throw new Error(data.error);
+
       setMessage("");
-setTicketNumber(data?.ticket_number);
-setShowTicketPopup(true);
+      setTicketNumber(data?.ticket_number);
+      setShowTicketPopup(true);
+
       setForm({
         driver_name: "",
-        date: new Date().toISOString().slice(0, 16),
+        date: localDateTime(),
         liters: "",
-        total_price: "",
         mileage: "",
         station: "",
+        fuel_type: "Gasoil",
+        location: "",
+        card: "SCHELL",
+        mission: "",
         note: ""
       });
+
       setReceipt(null);
+      setTicketStatus("");
     } catch (err) {
       setMessage(err.message || "Une erreur est survenue.");
     } finally {
       setBusy(false);
     }
   };
+
   if (!token) {
     return (
       <div className="notice warning">
@@ -124,54 +196,91 @@ setShowTicketPopup(true);
       </div>
     );
   }
+
   if (!vehicle) {
     return <div className="panel">Vérification du QR code… {message}</div>;
   }
+
+  const choiceClass = (selected, value) =>
+    selected === value ? "primary" : "secondary";
+
   return (
     <div className="driver-wrap">
+
       {showTicketPopup && (
-  <div style={{
-    position: "fixed",
-    inset: 0,
-    background: "rgba(0,0,0,0.65)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 9999,
-    padding: "20px"
-  }}>
-    <div style={{
-      background: "white",
-      color: "#222",
-      padding: "30px",
-      borderRadius: "16px",
-      maxWidth: "420px",
-      width: "100%",
-      textAlign: "center",
-      boxShadow: "0 10px 40px rgba(0,0,0,0.3)"
-    }}>
-      <h2>Plein enregistré !</h2>
-      <p>Votre numéro de ticket est :</p>
-      <div style={{
-        fontSize: "48px",
-        fontWeight: "bold",
-        margin: "20px 0"
-      }}>
-        {String(ticketNumber).padStart(3, "0")}
-      </div>
-      <p>Inscrivez ce numéro sur votre ticket de carburant.</p>
-      <button
-        className="primary full"
-        onClick={() => {
-          setShowTicketPopup(false);
-          setTicketNumber(null);
-        }}
-      >
-        VALIDER
-      </button>
-    </div>
-  </div>
-)}
+        <div style={{
+          position: "fixed", inset: 0,
+          background: "rgba(0,0,0,0.7)",
+          display: "flex", alignItems: "center",
+          justifyContent: "center", zIndex: 9999,
+          padding: "20px"
+        }}>
+          <div style={{
+            background: "white", color: "#222",
+            padding: "30px", borderRadius: "16px",
+            maxWidth: "420px", width: "100%",
+            textAlign: "center"
+          }}>
+            <h2>Plein enregistré !</h2>
+            <p>Votre numéro de ticket est :</p>
+            <div style={{ fontSize: "48px", fontWeight: "bold", margin: "20px 0" }}>
+              {String(ticketNumber).padStart(3, "0")}
+            </div>
+            <p>Inscrivez ce numéro sur votre ticket de carburant.</p>
+            <button className="primary full" onClick={() => {
+              setShowTicketPopup(false);
+              setTicketNumber(null);
+            }}>
+              VALIDER
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showNoTicketPopup && (
+        <div style={{
+          position: "fixed", inset: 0,
+          background: "rgba(0,0,0,0.75)",
+          display: "flex", alignItems: "center",
+          justifyContent: "center", zIndex: 9998,
+          padding: "20px"
+        }}>
+          <div style={{
+            background: "white", color: "#222",
+            padding: "25px", borderRadius: "16px",
+            maxWidth: "430px", width: "100%",
+            textAlign: "center"
+          }}>
+            <h2>⚠️ ATTENTION</h2>
+            <h3>PRENDRE UNE PHOTO DE LA POMPE</h3>
+            <p>Vous devez importer une photo de la pompe ou confirmer que vous avez oublié.</p>
+
+            <label className="primary full" style={{
+              display: "block", padding: "12px",
+              borderRadius: "8px", margin: "15px 0",
+              cursor: "pointer"
+            }}>
+              IMPORTER UNE PHOTO
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                style={{ display: "none" }}
+                onChange={e => choosePhoto(e, "pump")}
+              />
+            </label>
+
+            <button className="secondary full" type="button" onClick={() => {
+              setTicketStatus("forgot");
+              setReceipt(null);
+              setShowNoTicketPopup(false);
+            }}>
+              J'AI OUBLIÉ
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="vehicle-banner">
         <div className="vehicle-symbol"><Truck size={25} /></div>
         <div>
@@ -181,6 +290,7 @@ setShowTicketPopup(true);
         </div>
         <span className="tag green">Accès limité</span>
       </div>
+
       <form className="panel form" onSubmit={submit}>
         <div className="section-title">
           <Fuel />
@@ -189,49 +299,112 @@ setShowTicketPopup(true);
             <p>Les informations seront envoyées au modérateur.</p>
           </div>
         </div>
-        <label>Nom du chauffeur
+
+        <label>Grade / Nom
           <input name="driver_name" value={form.driver_name}
             onChange={update} required />
         </label>
+
+        <label>Kilométrage
+          <input type="number" min="0" name="mileage"
+            value={form.mileage} onChange={update} required />
+        </label>
+
+        <label>Date et heure
+          <input type="datetime-local" name="date"
+            value={form.date} onChange={update} required />
+        </label>
+
+        <label>Litres
+          <input type="number" step="0.01" min="0.01"
+            name="liters" value={form.liters}
+            onChange={update} required />
+        </label>
+
+        <label>Type d'essence</label>
         <div className="two">
-          <label>Date et heure
-            <input type="datetime-local" name="date"
-              value={form.date} onChange={update} required />
-          </label>
-          <label>Station-service
-            <input name="station" value={form.station}
-              onChange={update} required />
-          </label>
+          <button type="button" className={choiceClass(form.fuel_type, "Gasoil")}
+            onClick={() => setForm({ ...form, fuel_type: "Gasoil" })}>
+            GASOIL
+          </button>
+          <button type="button" className={choiceClass(form.fuel_type, "Essence")}
+            onClick={() => setForm({ ...form, fuel_type: "Essence" })}>
+            ESSENCE
+          </button>
         </div>
+
+        <label>Station</label>
+        <select name="station" value={form.station} onChange={update} required>
+          <option value="">Choisir une station</option>
+          {["E.LECLERC", "SCHELL", "AVIA", "INTERMARCHÉ", "ESSO", "ENI", "BP"].map(s => (
+            <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+
+        <label>Lieu du plein
+          <input name="location" value={form.location}
+            onChange={update} required />
+        </label>
+
+        <label>Carte utilisée</label>
         <div className="three">
-          <label>Litres
-            <input type="number" step="0.01" min="0.01"
-              name="liters" value={form.liters}
-              onChange={update} required />
-          </label>
-          <label>Prix total (€)
-            <input type="number" step="0.01" min="0"
-              name="total_price" value={form.total_price}
-              onChange={update} required />
-          </label>
-          <label>Km compteur
-            <input type="number" min="0" name="mileage"
-              value={form.mileage} onChange={update} required />
-          </label>
+          {["SCHELL", "EDENRED", "PERSO"].map(c => (
+            <button key={c} type="button"
+              className={choiceClass(form.card, c)}
+              onClick={() => setForm({ ...form, card: c })}>
+              {c}
+            </button>
+          ))}
         </div>
-        <label>Photo du ticket
-          <input type="file" accept="image/*,.pdf"
-            onChange={e => setReceipt(e.target.files?.[0] || null)} />
+
+        <label>Code mission</label>
+        <select name="mission" value={form.mission} onChange={update} required>
+          <option value="">Choisir un code mission</option>
+          <option value="02 - MO">02 - MO</option>
+          <option value="16 - DEPP">16 - DEPP</option>
+          <option value="21 - Instruction, Formation">21 - Instruction, Formation</option>
+          <option value="22 - Liaison">22 - Liaison</option>
+          <option value="33 - Renfort GD">33 - Renfort GD</option>
+          <option value="34 - Transfèrement">34 - Transfèrement</option>
+          <option value="51 - LIIC">51 - LIIC</option>
+          <option value="74 - BURE">74 - BURE</option>
+          <option value="00 - Autre">00 - Autre</option>
+        </select>
+
+        <label>Ticket de carburant</label>
+        <label style={{ display: "block" }}>
+          <span className="secondary" style={{
+            display: "block", padding: "12px",
+            textAlign: "center", borderRadius: "8px"
+          }}>
+            IMPORTER LA PHOTO DU TICKET
+          </span>
+          <input type="file" accept="image/*" capture="environment"
+            style={{ display: "none" }}
+            onChange={e => choosePhoto(e, "ticket")} />
         </label>
-        <label>Commentaire facultatif
-          <textarea name="note" value={form.note}
-            onChange={update} rows="2" />
-        </label>
-        <button className="primary full" disabled={busy}>
-          {busy ? "Envoi…" : "Envoyer le plein"}
+
+        <button type="button" className="secondary full"
+          onClick={() => setShowNoTicketPopup(true)}>
+          PAS DE TICKET
         </button>
+
+        {ticketStatus === "ticket" && <p>Photo du ticket sélectionnée.</p>}
+        {ticketStatus === "pump" && <p>Photo de la pompe sélectionnée.</p>}
+        {ticketStatus === "forgot" && <p>Absence de ticket et de photo signalée.</p>}
+
+        <label>Observation
+          <textarea name="note" value={form.note}
+            onChange={update} rows="3" />
+        </label>
+
+        <button className="primary full" disabled={busy}>
+          {busy ? "Envoi…" : "ENVOYER LE PLEIN"}
+        </button>
+
         {message && <div className="notice">{message}</div>}
       </form>
+
       <div className="panel anomaly">
         <div className="section-title">
           <AlertTriangle />
@@ -244,6 +417,7 @@ setShowTicketPopup(true);
     </div>
   );
 }
+
 function AdminLogin({ onLogin }) {
   const [step, setStep] = useState("login");
   const [email, setEmail] = useState("");
