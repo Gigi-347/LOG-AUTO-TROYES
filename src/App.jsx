@@ -741,7 +741,6 @@ supabase.from("fuel_entries")
 );
 
 setFuels(fuelsWithReceipts);
-    setPendingFuels(pendingWithReceipts);
     const pendingWithReceipts = await Promise.all(
   (pf.data || []).map(async (fuel) => {
     if (!fuel.receipt_path) {
