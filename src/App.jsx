@@ -147,7 +147,11 @@ function DriverForm({ token }) {
           total_price: 0,
           mileage: form.mileage,
           station: form.station,
-          note: observations,
+fuel_type: form.fuel_type,
+location: form.location,
+card: form.card,
+mission: form.mission,
+note: observations,
           receipt_base64,
 ticket_status: ticketStatus
         }
