@@ -821,12 +821,6 @@ const validate = async (id, status) => {
         <div>
           <div className="section-tabs">
   <button
-    className={activeSection === "Tableau de bord" ? "primary" : "secondary"}
-    onClick={() => setActiveSection("Tableau de bord")}
-  >
-    TABLEAU DE BORD
-  </button>
-  <button
     className={activeSection === "ESSENCE" ? "primary" : "secondary"}
     onClick={() => setActiveSection("ESSENCE")}
   >
@@ -869,6 +863,13 @@ const validate = async (id, status) => {
     ))}
   </section>
 )}
+        
+    className={activeSection === "Tableau de bord" ? "primary" : "secondary"}
+    onClick={() => setActiveSection("Tableau de bord")}
+  >
+    TABLEAU DE BORD
+  </button>
+  <button
       {role === "admin" && (
         <section className="panel">
           <div className="panel-head">
