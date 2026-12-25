@@ -708,12 +708,12 @@ function Dashboard({ session, onLogout }) {
         .select("*", { count: "exact", head: true })
         .eq("status", "open"),
       supabase.from("fuel_entries")
-       .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,ticket_number,ticket_month,vehicles(immatriculation)")
+      .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,ticket_number,ticket_month,fuel_type,fuel_card,fuel_location,mission_code,ticket_status,vehicles(immatriculation)")
         .order("created_at", { ascending: false }),
 supabase.from("fuel_entries")
         .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
         .eq("status", "pending")
-        .order("fuel_date", { ascending: false })
+        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,fuel_type,fuel_card,fuel_location,mission_code,ticket_status,vehicles(immatriculation)")
     ]);
     if (v.error || p.error || a.error || f.error) {
       setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
