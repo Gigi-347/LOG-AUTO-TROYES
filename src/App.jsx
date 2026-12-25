@@ -707,9 +707,9 @@ function Dashboard({ session, onLogout }) {
       .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,ticket_number,ticket_month,fuel_type,fuel_card,fuel_location,mission_code,ticket_status,vehicles(immatriculation)")
         .order("created_at", { ascending: false }),
 supabase.from("fuel_entries")
-        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,vehicles(immatriculation)")
-        .eq("status", "pending")
-        .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,fuel_type,fuel_card,fuel_location,mission_code,ticket_status,vehicles(immatriculation)")
+  .select("id,created_at,fuel_date,driver_name,liters,mileage,station,note,status,receipt_path,fuel_type,fuel_card,fuel_location,mission_code,ticket_status,vehicles(immatriculation)")
+  .eq("status", "pending")
+  .order("fuel_date", { ascending: false })
     ]);
     if (v.error || p.error || a.error || f.error) {
       setErr("Impossible de charger les données. Vérifiez les autorisations et le schéma SQL.");
@@ -1111,8 +1111,12 @@ const validate = async (id, status) => {
             <p><b>Litres :</b> {selectedFuel.liters}</p>
             <p><b>Kilométrage :</b> {selectedFuel.mileage} km</p>
             <p><b>Station :</b> {selectedFuel.station}</p>
-            <p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
-         <p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
+<p><b>Type de carburant :</b> {selectedFuel.fuel_type || "Non renseigné"}</p>
+<p><b>Carte :</b> {selectedFuel.fuel_card || "Non renseigné"}</p>
+<p><b>Lieu du plein :</b> {selectedFuel.fuel_location || "Non renseigné"}</p>
+<p><b>Code mission :</b> {selectedFuel.mission_code || "Non renseigné"}</p>
+<p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
+<p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
 
             {selectedFuel.receipt_url && (
               <p>
