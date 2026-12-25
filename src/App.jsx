@@ -977,31 +977,7 @@ const validate = async (id, status) => {
     const v = selectedVehicle;
     return (
       <div className="admin">
-       {selectedFuel && (
-        <div className="panel" style={{
-          position: "fixed",
-          inset: "10px",
-          zIndex: 9999,
-          background: "white",
-          padding: "20px",
-          overflowY: "auto",
-          boxShadow: "0 0 0 100vmax rgba(0,0,0,0.6)"
-        }}>
-          <h2>Détails du plein</h2>
-          <p><strong>Véhicule :</strong> {selectedFuel.vehicles?.immatriculation || "Non renseigné"}</p>
-          <p><strong>Conducteur :</strong> {selectedFuel.driver_name}</p>
-          <p><strong>Date :</strong> {dateFR(selectedFuel.fuel_date || selectedFuel.created_at)}</p>
-          <p><strong>Litres :</strong> {selectedFuel.liters}</p>
-          <p><strong>Kilométrage :</strong> {selectedFuel.mileage} km</p>
-          <p><strong>Station :</strong> {selectedFuel.station}</p>
-          <p><strong>Observation :</strong> {selectedFuel.note || "Aucune"}</p>
-          <p><strong>Ticket :</strong> {selectedFuel.ticket_status || "Non renseigné"}</p>
-
-          <button className="secondary" onClick={() => setSelectedFuel(null)}>
-            Fermer
-          </button>
-        </div>
-      )} 
+       
         <button className="secondary"
           onClick={() => {
             setSelectedVehicle(null);
