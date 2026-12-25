@@ -128,14 +128,10 @@ function DriverForm({ token }) {
         automaticNotes.push("Pas de ticket et j’ai pas pris de photo de la pompe.");
       }
 
-      const observations = [
-        form.note.trim(),
-        ...automaticNotes,
-        `Type de carburant : ${form.fuel_type}`,
-        `Carte : ${form.card}`,
-        `Lieu du plein : ${form.location}`,
-        `Code mission : ${form.mission}`
-      ].filter(Boolean).join("\n");
+    const observations = [
+  form.note.trim(),
+  ...automaticNotes
+].filter(Boolean).join("\n");
 
       const { data, error } = await supabase.functions.invoke("driver-submit", {
         body: {
