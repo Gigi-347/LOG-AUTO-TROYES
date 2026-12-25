@@ -121,11 +121,7 @@ function DriverForm({ token }) {
       const automaticNotes = [];
 
       if (form.card === "PERSO") {
-        automaticNotes.push("⚠️🚨 DOSSIER REMBOURSEMENT ⚠️🚨");
-      }
-
-      if (ticketStatus === "forgot") {
-        automaticNotes.push("Pas de ticket et j’ai pas pris de photo de la pompe.");
+        automaticNotes.push("⚠️ DOSSIER REMBOURSEMENT ⚠️");
       }
 
     const observations = [
