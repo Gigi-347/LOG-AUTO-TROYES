@@ -1079,7 +1079,7 @@ const validate = async (id, status) => {
               key={fuel.id}
               className="panel"
               style={{ display: "block", width: "100%", marginBottom: "12px", textAlign: "left" }}
-  onClick={() => setSelectedFuel(fuel)}
+  onClick={() => setSelectedFuel(f)}
             >
               <strong>{fuel.vehicles?.immatriculation || "Véhicule"}</strong>
               <p>{fuel.liters} litres · {fuel.mileage} km</p>
