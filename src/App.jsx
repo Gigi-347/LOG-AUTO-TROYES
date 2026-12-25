@@ -1116,7 +1116,7 @@ const validate = async (id, status) => {
             <p><b>Kilométrage :</b> {selectedFuel.mileage} km</p>
             <p><b>Station :</b> {selectedFuel.station}</p>
             <p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
-            <p><b>Ticket :</b> {selectedFuel.ticket_status || "Non renseigné"}</p>
+         <p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
 
             {selectedFuel.receipt_url && (
               <p>
@@ -1278,7 +1278,7 @@ const validate = async (id, status) => {
 <p><b>Lieu du plein :</b> {selectedFuel.fuel_location || "Non renseigné"}</p>
 <p><b>Code mission :</b> {selectedFuel.mission_code || "Non renseigné"}</p>
 <p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
-<p><b>Ticket :</b> {selectedFuel.ticket_status || "Non renseigné"}</p>
+<p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
 
       <button className="secondary"
         onClick={() => setSelectedFuel(null)}>
