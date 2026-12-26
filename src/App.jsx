@@ -1308,12 +1308,6 @@ const totalLiters = approvedFuels.reduce(
   </button>
 ))}
 
-    
-    >
-      ANNULER LE REFUS
-    </button>
-  </div>
-))}
   </section>
 )}
 {selectedFuel && (
