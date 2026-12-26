@@ -1292,27 +1292,21 @@ const totalLiters = approvedFuels.reduce(
 <h3 style={{ color: "red" }}>Pleins refusés</h3>
 
 {fuels.filter(f => f.status === "rejected" && fuelFilter === "rejected").map(f => (
-  <div
+  <button
     key={f.id}
     className="panel"
     style={{
+      display: "block",
+      width: "100%",
       marginBottom: "12px",
+      textAlign: "left",
       border: "2px solid red"
     }}
+    onClick={() => setSelectedFuel(f)}
   >
-    <button
-      style={{
-        display: "block",
-        width: "100%",
-        textAlign: "left",
-        border: "none",
-        background: "transparent",
-        padding: "10px"
-      }}
-      onClick={() => setSelectedFuel(f)}
-    >
-      {f.vehicles?.immatriculation} — {f.liters} litres
-    </button>
+    {f.vehicles?.immatriculation} — {f.liters} litres
+  </button>
+))}
 
     <button
       onClick={async () => {
