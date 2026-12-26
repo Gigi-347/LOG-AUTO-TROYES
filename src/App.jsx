@@ -561,6 +561,7 @@ function Dashboard({ session, onLogout }) {
   const [fuels, setFuels] = useState([]);
   const [pendingFuels, setPendingFuels] = useState([]);
   const [selectedFuel, setSelectedFuel] = useState(null);
+  const [fuelFilter, setFuelFilter] = useState("all");
   const [showFuelReview, setShowFuelReview] = useState(false);
   const [vehicles, setVehicles] = useState([]);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
