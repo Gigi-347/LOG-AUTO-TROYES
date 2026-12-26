@@ -968,9 +968,10 @@ const validate = async (id, status) => {
 };
     const approvedFuels = fuels.filter(f => f.status === "approved");
 const totalFuels = approvedFuels.length;
-  const totalLiters = fuels.reduce(
-    (total, fuel) => total + Number(fuel.liters || 0), 0
-  );
+const totalLiters = approvedFuels.reduce(
+  (total, fuel) => total + Number(fuel.liters || 0),
+  0
+);
   const pendingCount = fuels.filter(
     fuel => fuel.status === "pending"
   ).length;
