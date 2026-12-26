@@ -1269,7 +1269,7 @@ const validate = async (id, status) => {
 ))}
 
     <h3 style={{ color: "green" }}>Pleins validés</h3>
-    {fuels.filter(f => f.status === "approved").map(f => (
+   {fuels.filter(f => f.status === "approved" && fuelFilter === "approved").map(f => (
       <div key={f.id} className="panel" style={{ border: "2px solid green" }}>
         {f.vehicles?.immatriculation} — {f.liters} litres
       </div>
