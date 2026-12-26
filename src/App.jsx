@@ -965,6 +965,19 @@ const validate = async (id, status) => {
     : "Plein refusé avec succès."
   );
 };
+    const totalFuels = fuels.length;
+  const totalLiters = fuels.reduce(
+    (total, fuel) => total + Number(fuel.liters || 0), 0
+  );
+  const pendingCount = fuels.filter(
+    fuel => fuel.status === "pending"
+  ).length;
+  const approvedCount = fuels.filter(
+    fuel => fuel.status === "approved"
+  ).length;
+  const rejectedCount = fuels.filter(
+    fuel => fuel.status === "rejected"
+  ).length;
   if (selectedVehicle) {
     const v = selectedVehicle;
     return (
