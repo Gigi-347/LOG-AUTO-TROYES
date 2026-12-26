@@ -1246,7 +1246,8 @@ const validate = async (id, status) => {
   </button>
 </div>
 
-   <h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
+   
+    <h3 style={{ c<h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
 
 {fuels.filter(f => f.status === "pending" && ["all", "liters", "pending"].includes(fuelFilter)).map(f => (
   <button
@@ -1267,32 +1268,43 @@ const validate = async (id, status) => {
     <p>Cliquer pour consulter les détails</p>
   </button>
 ))}
+      <h3 style={{ color: "green" }}>Pleins validés</h3>
 
-    <h3 style={{ color: "green" }}>Pleins validés</h3>
-   <button key={f.id} className="panel" style={{
-  display: "block",
-  width: "100%",
-  marginBottom: "12px",
-  textAlign: "left",
-  border: "2px solid green"
-}} onClick={() => setSelectedFuel(f)}>
-      <div key={f.id} className="panel" style={{ border: "2px solid green" }}>
-        {f.vehicles?.immatriculation} — {f.liters} litres
-     </button>
-    ))}
+{fuels.filter(f => f.status === "approved" && fuelFilter === "approved").map(f => (
+  <button
+    key={f.id}
+    className="panel"
+    style={{
+      display: "block",
+      width: "100%",
+      marginBottom: "12px",
+      textAlign: "left",
+      border: "2px solid green"
+    }}
+    onClick={() => setSelectedFuel(f)}
+  >
+    {f.vehicles?.immatriculation} — {f.liters} litres
+  </button>
+))}
 
-    <h3 style={{ color: "red" }}>Pleins refusés</h3>
-    {fuels.filter(f => f.status === "rejected" && fuelFilter === "rejected").map(f => (
-      <button key={f.id} className="panel" style={{
-  display: "block",
-  width: "100%",
-  marginBottom: "12px",
-  textAlign: "left",
-  border: "2px solid red"
-}} onClick={() => setSelectedFuel(f)}>
-        {f.vehicles?.immatriculation} — {f.liters} litres
-      </button>
-    ))}
+<h3 style={{ color: "red" }}>Pleins refusés</h3>
+
+{fuels.filter(f => f.status === "rejected" && fuelFilter === "rejected").map(f => (
+  <button
+    key={f.id}
+    className="panel"
+    style={{
+      display: "block",
+      width: "100%",
+      marginBottom: "12px",
+      textAlign: "left",
+      border: "2px solid red"
+    }}
+    onClick={() => setSelectedFuel(f)}
+  >
+    {f.vehicles?.immatriculation} — {f.liters} litres
+  </button>
+))}
   </section>
 )}
 {selectedFuel && (
