@@ -1308,21 +1308,7 @@ const totalLiters = approvedFuels.reduce(
   </button>
 ))}
 
-    <button
-      onClick={async () => {
-        const { error } = await supabase
-          .from("fuel_entries")
-          .update({ status: "pending" })
-          .eq("id", f.id);
-
-        if (error) {
-          alert("Erreur : " + error.message);
-          return;
-        }
-
-        alert("Le refus a été annulé. Le plein est de nouveau en attente.");
-        await loadData();
-      }}
+    
     >
       ANNULER LE REFUS
     </button>
@@ -1362,7 +1348,29 @@ const totalLiters = approvedFuels.reduce(
 <p><b>Code mission :</b> {selectedFuel.mission_code || "Non renseigné"}</p>
 <p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
 <p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
+{selectedFuel.status === "rejected" &&
+  ["admin", "moderator"].includes(role) && (
+    <button
+      className="primary"
+      onClick={async () => {
+        const { error } = await supabase
+          .from("fuel_entries")
+          .update({ status: "pending" })
+          .eq("id", selectedFuel.id);
 
+        if (error) {
+          alert("Erreur : " + error.message);
+          return;
+        }
+
+        alert("Le refus a été annulé. Le plein est de nouveau en attente.");
+        setSelectedFuel(null);
+        await loadData();
+      }}
+    >
+      ANNULER LE REFUS
+    </button>
+)}
       <button className="secondary"
         onClick={() => setSelectedFuel(null)}>
         Fermer
