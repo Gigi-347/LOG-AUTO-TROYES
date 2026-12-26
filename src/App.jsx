@@ -1194,6 +1194,32 @@ const validate = async (id, status) => {
 {activeSection === "ESSENCE" && (
   <section className="panel">
     <h2>ESSENCE</h2>
+    <div className="stats-grid">
+  <button onClick={() => setFuelFilter("all")}>
+    <strong>{totalFuels}</strong>
+    <span>PLEINS AU TOTAL</span>
+  </button>
+
+  <button onClick={() => setFuelFilter("liters")}>
+    <strong>{totalLiters.toFixed(1)} L</strong>
+    <span>LITRES AU TOTAL</span>
+  </button>
+
+  <button onClick={() => setFuelFilter("pending")}>
+    <strong>{pendingCount}</strong>
+    <span>EN ATTENTE</span>
+  </button>
+
+  <button onClick={() => setFuelFilter("approved")}>
+    <strong>{approvedCount}</strong>
+    <span>VALIDÉS</span>
+  </button>
+
+  <button onClick={() => setFuelFilter("rejected")}>
+    <strong>{rejectedCount}</strong>
+    <span>REFUSÉS</span>
+  </button>
+</div>
     <p>Registre complet des déclarations de carburant.</p>
     <div style={{
   display: "flex",
