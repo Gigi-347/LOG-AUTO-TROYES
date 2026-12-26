@@ -966,7 +966,8 @@ const validate = async (id, status) => {
     : "Plein refusé avec succès."
   );
 };
-    const totalFuels = fuels.length;
+    const approvedFuels = fuels.filter(f => f.status === "approved");
+const totalFuels = approvedFuels.length;
   const totalLiters = fuels.reduce(
     (total, fuel) => total + Number(fuel.liters || 0), 0
   );
