@@ -1269,17 +1269,29 @@ const validate = async (id, status) => {
 ))}
 
     <h3 style={{ color: "green" }}>Pleins validés</h3>
-   {fuels.filter(f => f.status === "approved" && fuelFilter === "approved").map(f => (
+   <button key={f.id} className="panel" style={{
+  display: "block",
+  width: "100%",
+  marginBottom: "12px",
+  textAlign: "left",
+  border: "2px solid green"
+}} onClick={() => setSelectedFuel(f)}>
       <div key={f.id} className="panel" style={{ border: "2px solid green" }}>
         {f.vehicles?.immatriculation} — {f.liters} litres
-      </div>
+     </button>
     ))}
 
     <h3 style={{ color: "red" }}>Pleins refusés</h3>
     {fuels.filter(f => f.status === "rejected" && fuelFilter === "rejected").map(f => (
-      <div key={f.id} className="panel" style={{ border: "2px solid red" }}>
+      <button key={f.id} className="panel" style={{
+  display: "block",
+  width: "100%",
+  marginBottom: "12px",
+  textAlign: "left",
+  border: "2px solid red"
+}} onClick={() => setSelectedFuel(f)}>
         {f.vehicles?.immatriculation} — {f.liters} litres
-      </div>
+      </button>
     ))}
   </section>
 )}
