@@ -1247,7 +1247,7 @@ const validate = async (id, status) => {
 </div>
 
    
-    <h3 style={{ c<h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
+    <h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
 
 {fuels.filter(f => f.status === "pending" && ["all", "liters", "pending"].includes(fuelFilter)).map(f => (
   <button
