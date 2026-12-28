@@ -855,37 +855,131 @@ setPendingFuels(pendingWithReceipts);
       setVehicleBusy(false);
     }
   };
-  const generateQr = async () => {
-    if (!selectedVehicle || role !== "admin") return;
-    setQrBusy(true);
-    setQrMsg("");
-    setQrLink("");
-    try {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      const accessToken = sessionData.session?.access_token;
-      if (!accessToken) {
-        throw new Error("Session administrateur introuvable. Reconnectez-vous.");
-      }
-      const { data, error } = await supabase.functions.invoke(
-        "generate-vehicle-qr",
-        {
-          body: { vehicle_id: selectedVehicle.id },
-          headers: { Authorization: `Bearer ${accessToken}` }
-        }
-      );
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      if (!data?.qr_url) throw new Error("Le lien QR code n'a pas été reçu.");
-      setQrLink(data.qr_url);
-      setQrMsg("Lien d'accès chauffeur créé. Conservez-le précieusement.");
-    } catch (error) {
-      setQrMsg(error.message || "Impossible de générer le QR code.");
-    } finally {
-      setQrBusy(false);
+const generateQr = async () => {
+  if (!selectedVehicle || role !== "admin") return;
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    setQrMsg("Autorise les fenêtres pop-up pour générer la fiche QR.");
+    return;
+  }
+
+  setQrBusy(true);
+  setQrMsg("");
+
+  const escapeHtml = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const accessToken = sessionData.session?.access_token;
+
+    if (!accessToken) {
+      throw new Error("Session administrateur introuvable. Reconnectez-vous.");
     }
-  };
+
+    const { data, error } = await supabase.functions.invoke(
+      "generate-vehicle-qr",
+      {
+        body: { vehicle_id: selectedVehicle.id },
+        headers: { Authorization: `Bearer ${accessToken}` }
+      }
+    );
+
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    if (!data?.qr_url) throw new Error("Le lien QR code n'a pas été reçu.");
+
+    const vehicleName = [
+      selectedVehicle.marque,
+      selectedVehicle.modele
+    ].filter(Boolean).join(" ");
+
+    const registration = selectedVehicle.immatriculation || "";
+
+    const qrImage =
+      "https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=" +
+      encodeURIComponent(data.qr_url);
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+        <meta charset="UTF-8">
+        <title>QR Code - AUTO TROYES</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            color: #111;
+            padding: 45px 20px;
+          }
+          h1 { font-size: 30px; margin-bottom: 8px; }
+          h2 { font-size: 23px; margin-top: 35px; }
+          .registration {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px;
+          }
+          img { width: 330px; height: 330px; margin: 25px auto; }
+          p { font-size: 15px; line-height: 1.6; }
+          .footer {
+            margin-top: 45px;
+            border-top: 1px solid #ccc;
+            padding-top: 15px;
+            font-size: 12px;
+          }
+          @media print {
+            body { padding: 20px; }
+          }
+        </style>
+      </head>
+      <body>
+        <h1>AUTO TROYES</h1>
+        <p>FICHE D'IDENTIFICATION DU VÉHICULE</p>
+        <h2>${escapeHtml(vehicleName || "Véhicule")}</h2>
+        <div class="registration">${escapeHtml(registration)}</div>
+        <img id="qr-image" src="${escapeHtml(qrImage)}" alt="QR Code du véhicule">
+        <p>Scannez ce QR code pour déclarer un plein de carburant<br>
+        ou signaler une anomalie sur ce véhicule.</p>
+        <div class="footer">AUTO TROYES · Gestion sécurisée du parc automobile</div>
+        <script>
+          const img = document.getElementById("qr-image");
+          img.onload = () => {
+            window.focus();
+            window.print();
+          };
+          img.onerror = () => {
+            document.body.insertAdjacentHTML(
+              "beforeend",
+              "<p>Impossible de charger le QR code. Réessayez.</p>"
+            );
+          };
+        </script>
+      </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+    setQrMsg("Fiche QR générée. Choisis « Enregistrer au format PDF » dans l'impression.");
+  } catch (error) {
+    printWindow.close();
+    setQrMsg(error.message || "Impossible de générer le QR code.");
+  } finally {
+    setQrBusy(false);
+  }
+};
   const copyQrLink = async () => {
     try {
       await navigator.clipboard.writeText(qrLink);
