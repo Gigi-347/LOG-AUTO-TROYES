@@ -13,16 +13,17 @@ const dateFR = (v) =>
   v ? new Date(v).toLocaleDateString("fr-FR") : "—";
 function Header() {
   return (
-    <header className="topbar">
-      <div className="brand">
-        <div className="brand-icon"><Truck size={22} /></div>
+    <header className="premium-header">
+      <div className="premium-brand">
+        <div className="premium-logo">LA</div>
         <div>
           <b>LOG AUTO <span>TROYES</span></b>
-          <small>Gestion de parc automobile</small>
+          <small>FLEET MANAGEMENT</small>
         </div>
       </div>
-      <div className="secure">
-        <ShieldCheck size={16} /> Espace de gestion
+      <div className="premium-status">
+        <span className="status-dot"></span>
+        ESPACE SÉCURISÉ
       </div>
     </header>
   );
