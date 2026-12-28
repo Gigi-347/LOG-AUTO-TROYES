@@ -1594,7 +1594,7 @@ const totalLiters = approvedFuels.reduce(
         <QrCode size={18} />
         Les QR codes sont disponibles dans les fiches véhicules.
       </div>
-          </>}
+       </>}
       </div>
     </div>
   );
