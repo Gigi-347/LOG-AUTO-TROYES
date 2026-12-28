@@ -1413,9 +1413,7 @@ const totalLiters = approvedFuels.reduce(
   </section>
 )}      
 {activeSection === "Tableau de bord" && <>
-      {role === "admin" && (
-      
-      )}
+  
       {stats.pending > 0 && (
   <section className="panel" style={{
     border: "2px solid #d97706",
