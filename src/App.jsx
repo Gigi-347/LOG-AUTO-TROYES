@@ -149,7 +149,7 @@ fuel_type: form.fuel_type,
 location: form.location,
 card: form.card,
 mission: form.mission,
-note: form.note.trim(),
+note: observations,
           receipt_base64,
 ticket_status: ticketStatus
         }
