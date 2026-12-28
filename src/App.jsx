@@ -611,6 +611,97 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [rdMonth, setRdMonth] = useState(
   new Date().toISOString().slice(0, 7)
 );
+    // Gestion de la navigation avec les flèches du navigateur
+  const navigationReady = useRef(false);
+  const restoringHistory = useRef(false);
+
+  useEffect(() => {
+    const initialView = {
+      activeSection: "Tableau de bord",
+      fuelCategory: "pending",
+      selectedFuel: null,
+      selectedVehicle: null,
+      showFuelReview: false,
+      vehicleTab: "Informations"
+    };
+
+    // Crée un point de départ dans l'historique
+    window.history.replaceState(
+      {
+        ...(window.history.state || {}),
+        autoTroyesView: initialView
+      },
+      "",
+      window.location.href
+    );
+
+    window.history.pushState(
+      {
+        ...(window.history.state || {}),
+        autoTroyesView: initialView
+      },
+      "",
+      window.location.href
+    );
+
+    navigationReady.current = true;
+
+    const handleBack = (event) => {
+      const view = event.state?.autoTroyesView;
+
+      if (!view) return;
+
+      restoringHistory.current = true;
+
+      setActiveSection(view.activeSection);
+      setFuelCategory(view.fuelCategory);
+      setSelectedFuel(view.selectedFuel);
+      setSelectedVehicle(view.selectedVehicle);
+      setShowFuelReview(view.showFuelReview);
+      setVehicleTab(view.vehicleTab);
+    };
+
+    window.addEventListener("popstate", handleBack);
+
+    return () => {
+      window.removeEventListener("popstate", handleBack);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!navigationReady.current) return;
+
+    // Ne pas recréer une entrée quand on restaure une ancienne page
+    if (restoringHistory.current) {
+      restoringHistory.current = false;
+      return;
+    }
+
+    const currentView = {
+      activeSection,
+      fuelCategory,
+      selectedFuel,
+      selectedVehicle,
+      showFuelReview,
+      vehicleTab
+    };
+
+    window.history.pushState(
+      {
+        ...(window.history.state || {}),
+        autoTroyesView: currentView
+      },
+      "",
+      window.location.href
+    );
+  }, [
+    activeSection,
+    fuelCategory,
+    selectedFuel,
+    selectedVehicle,
+    showFuelReview,
+    vehicleTab
+  ]);
   const generateMonthlyRD = async () => {
   const [year, month] = rdMonth.split("-").map(Number);
 
