@@ -5,6 +5,16 @@ import {
   AlertTriangle, MapPin, LogIn, QrCode, Plus, X
 } from "lucide-react";
 
+function dateFR(date) {
+  if (!date) return "—";
+
+  const valeur = new Date(date);
+
+  if (Number.isNaN(valeur.getTime())) return "—";
+
+  return valeur.toLocaleDateString("fr-FR");
+}
+
 function Header() {
   return (
     <header className="premium-header">
