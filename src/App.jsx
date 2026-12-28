@@ -1170,28 +1170,42 @@ const totalLiters = approvedFuels.reduce(
     <div className="admin">
       <div className="dash-head">
         <div>
-          <div className="section-tabs">
-  <button
-    className={activeSection === "Tableau de bord" ? "primary" : "secondary"}
-    onClick={() => setActiveSection("Tableau de bord")}
-  >
-    TABLEAU DE BORD
-  </button>
+         <div className="section-tabs">
+  <details className="menu-deroulant">
+    <summary>ESSENCE ▾</summary>
+    <div className="menu-options">
+      <button onClick={() => setActiveSection("ESSENCE")}>
+        Ajouter un plein
+      </button>
+      <button onClick={() => setActiveSection("ESSENCE")}>
+        Contrôler les pleins
+      </button>
+      <button onClick={() => setActiveSection("ESSENCE")}>
+        Imprimer mon RD mensuel
+      </button>
+      <button onClick={() => setActiveSection("ESSENCE")}>
+        Annulation de refus de plein
+      </button>
+    </div>
+  </details>
 
-  <button
-    className={activeSection === "ESSENCE" ? "primary" : "secondary"}
-    onClick={() => setActiveSection("ESSENCE")}
-  >
-    ESSENCE
-  </button>
-</div>
-<p className="eyebrow">VUE D'ENSEMBLE</p>
-<h1>Tableau de bord</h1>
-<p className="muted">Suivi de votre parc automobile</p>
-</div>
-<button className="secondary" onClick={onLogout}>
-  Déconnexion
-</button>
+  <details className="menu-deroulant">
+    <summary>VÉHICULE ▾</summary>
+    <div className="menu-options">
+      <button onClick={() => setActiveSection("VÉHICULE")}>
+        Ajouter / supprimer des véhicules
+      </button>
+      <button onClick={() => setActiveSection("VÉHICULE")}>
+        Voir ma flotte
+      </button>
+      <button onClick={() => setActiveSection("VÉHICULE")}>
+        Créer une fiche anomalie
+      </button>
+      <button onClick={() => setActiveSection("VÉHICULE")}>
+        Localisation des véhicules
+      </button>
+    </div>
+  </details>
 </div>
 
 {activeSection === "ESSENCE" && (
