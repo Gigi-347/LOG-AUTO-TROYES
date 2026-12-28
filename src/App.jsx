@@ -1420,7 +1420,10 @@ const totalLiters = approvedFuels.reduce(
         <p>Des déclarations de carburant attendent votre validation.</p>
       </div>
       <button className="primary"
-        onClick={() => setShowFuelReview(true)}>
+       onClick={() => {
+  setActiveSection("ESSENCE");
+  setFuelFilter("pending");
+}}
         Voir les pleins
       </button>
     </div>
