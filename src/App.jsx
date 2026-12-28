@@ -1760,51 +1760,7 @@ if (selectedFuel) {
   </section>
 )}
 
-    onClick={() => setSelectedFuel(f)}
-  >
-    <strong>{f.vehicles?.immatriculation || "Véhicule"}</strong>
-    <p>{f.liters} litres · {f.mileage} km</p>
-    <p>{f.driver_name} · {dateFR(f.fuel_date || f.created_at)}</p>
-    <p>Cliquer pour consulter les détails</p>
-  </button>
-))}
       <h3 style={{ color: "green" }}>Pleins validés</h3>
-
-{fuels.filter(f => f.status === "approved" && ["all", "liters", "approved"].includes(fuelFilter)).map(f => (
-  <button
-    key={f.id}
-    className="panel"
-    style={{
-      display: "block",
-      width: "100%",
-      marginBottom: "12px",
-      textAlign: "left",
-      border: "2px solid green"
-    }}
-    onClick={() => setSelectedFuel(f)}
-  >
-    {f.vehicles?.immatriculation} — {f.liters} litres
-  </button>
-))}
-
-<h3 style={{ color: "red" }}>Pleins refusés</h3>
-
-{fuels.filter(f => f.status === "rejected" && ["all", "liters", "rejected"].includes(fuelFilter)).map(f => (
-  <button
-    key={f.id}
-    className="panel"
-    style={{
-      display: "block",
-      width: "100%",
-      marginBottom: "12px",
-      textAlign: "left",
-      border: "2px solid red"
-    }}
-    onClick={() => setSelectedFuel(f)}
-  >
-    {f.vehicles?.immatriculation} — {f.liters} litres
-  </button>
-))}
 
   </section>
 )}
