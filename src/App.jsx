@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 function Header() {
   return (
     <header className="premium-header">
