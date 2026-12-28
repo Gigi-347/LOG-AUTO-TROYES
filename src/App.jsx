@@ -15,6 +15,8 @@ function dateFR(date) {
   return valeur.toLocaleDateString("fr-FR");
 }
 
+console.log("AUTO TROYES - VERSION DATEFR OK");
+
 function Header() {
   return (
     <header className="premium-header">
