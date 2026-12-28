@@ -1760,8 +1760,6 @@ if (selectedFuel) {
   </section>
 )}
 
-      <h3 style={{ color: "green" }}>Pleins validés</h3>
-
   </section>
 )}
 {selectedFuel && (
