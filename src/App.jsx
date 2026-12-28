@@ -1,24 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { supabase } from "./lib/supabase";
-import {
-  Truck, Fuel, CalendarClock, ShieldCheck,
-  AlertTriangle, MapPin, LogIn, QrCode, Plus, X
-} from "lucide-react";
-const money = (v) =>
-  new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR"
-  }).format(Number(v || 0));
-const dateFR = (v) =>
-  v ? new Date(v).toLocaleDateString("fr-FR") : "—";
 function Header() {
   return (
     <header className="premium-header">
       <div className="premium-brand">
-        <div className="premium-logo">LA</div>
+        <div className="premium-logo">AT</div>
         <div>
-          <b>LOG AUTO <span>TROYES</span></b>
-          <small>FLEET MANAGEMENT</small>
+          <b>AUTO <span>TROYES</span></b>
+          <small>GESTION DE FLOTTE AUTOMOBILE</small>
         </div>
       </div>
       <div className="premium-status">
@@ -28,7 +15,6 @@ function Header() {
     </header>
   );
 }
-
 function DriverForm({ token }) {
   const localDateTime = () => {
     const now = new Date();
