@@ -1080,18 +1080,24 @@ const totalLiters = approvedFuels.reduce(
   (total, fuel) => total + Number(fuel.liters || 0),
   0
 );
-  const pendingCount = fuels.filter(
-    fuel => fuel.status === "pending"
-  ).length;
-  const approvedCount = fuels.filter(
-    fuel => fuel.status === "approved"
-  ).length;
-  const rejectedCount = fuels.filter(
-    fuel => fuel.status === "rejected"
-    const filteredFuels = fuels
+
+const pendingCount = fuels.filter(
+  fuel => fuel.status === "pending"
+).length;
+
+const approvedCount = fuels.filter(
+  fuel => fuel.status === "approved"
+).length;
+
+const rejectedCount = fuels.filter(
+  fuel => fuel.status === "rejected"
+).length;
+
+const filteredFuels = fuels
   .filter(f => f.status === fuelCategory)
   .filter(f => {
     const date = (f.fuel_date || f.created_at || "").slice(0, 10);
+
     if (fuelDateFrom && date < fuelDateFrom) return false;
     if (fuelDateTo && date > fuelDateTo) return false;
 
@@ -1113,22 +1119,20 @@ const totalLiters = approvedFuels.reduce(
     return true;
   })
   .sort((a, b) => {
-    if (fuelSort === "recent") {
-      return new Date(b.fuel_date || b.created_at) -
-             new Date(a.fuel_date || a.created_at);
-    }
-    if (fuelSort === "oldest") {
-      return new Date(a.fuel_date || a.created_at) -
-             new Date(b.fuel_date || b.created_at);
-    }
+    const dateA = new Date(a.fuel_date || a.created_at || 0).getTime();
+    const dateB = new Date(b.fuel_date || b.created_at || 0).getTime();
+
+    if (fuelSort === "recent") return dateB - dateA;
+    if (fuelSort === "oldest") return dateA - dateB;
 
     const plateA = a.vehicles?.immatriculation || "";
     const plateB = b.vehicles?.immatriculation || "";
 
     return fuelSort === "za"
-      ? plateB.localeCompare(plateA)
-      : plateA.localeCompare(plateB);
+      ? plateB.localeCompare(plateA, "fr")
+      : plateA.localeCompare(plateB, "fr");
   });
+
   ).length;
   if (selectedVehicle) {
     const v = selectedVehicle;
