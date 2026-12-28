@@ -1482,74 +1482,195 @@ if (selectedFuel) {
   </details>
 </div>
 
+
 {activeSection === "ESSENCE" && (
   <section className="panel">
     <h2>ESSENCE</h2>
-    <div className="stats-grid">
-  <button onClick={() => setFuelFilter("all")}>
-    <strong>{totalFuels}</strong>
-    <span>PLEINS AU TOTAL</span>
-  </button>
+    <p>Registre des déclarations de carburant.</p>
 
-  <button onClick={() => setFuelFilter("liters")}>
-    <strong>{totalLiters.toFixed(1)} L</strong>
-    <span>LITRES AU TOTAL</span>
-  </button>
-
-  <button onClick={() => setFuelFilter("pending")}>
-    <strong>{pendingCount}</strong>
-    <span>EN ATTENTE</span>
-  </button>
-
-  <button onClick={() => setFuelFilter("approved")}>
-    <strong>{approvedCount}</strong>
-    <span>VALIDÉS</span>
-  </button>
-
-  <button onClick={() => setFuelFilter("rejected")}>
-    <strong>{rejectedCount}</strong>
-    <span>REFUSÉS</span>
-  </button>
-</div>
-    <p>Registre complet des déclarations de carburant.</p>
     <div style={{
-  display: "flex",
-  gap: "12px",
-  alignItems: "center",
-  flexWrap: "wrap",
-  margin: "20px 0"
-}}>
-  <label>
-    Mois du RD :
-    <input
-      type="month"
-      value={rdMonth}
-      onChange={e => setRdMonth(e.target.value)}
-    />
-  </label>
+      display: "flex",
+      gap: "10px",
+      alignItems: "stretch",
+      margin: "25px 0",
+      width: "100%"
+    }}>
+      {[
+        ["pending", "EN ATTENTE", pendingCount],
+        ["approved", "VALIDÉS", approvedCount],
+        ["rejected", "REFUSÉS", rejectedCount]
+      ].map(([status, label, count]) => (
+        <button
+          key={status}
+          onClick={() => setFuelCategory(status)}
+          style={{
+            flex: 1,
+            minHeight: "85px",
+            padding: "15px 8px",
+            borderRadius: "12px",
+            border: fuelCategory === status
+              ? "2px solid #38A8FF"
+              : "1px solid #34465C",
+            background: fuelCategory === status ? "#14558A" : "#202C3B",
+            color: "#FFFFFF",
+            fontSize: "clamp(12px, 1.5vw, 17px)",
+            fontWeight: "800",
+            cursor: "pointer"
+          }}
+        >
+          {label}
+          <div style={{ fontSize: "22px", marginTop: "7px" }}>{count}</div>
+        </button>
+      ))}
 
-  <button
-    className="primary"
-    onClick={generateMonthlyRD}
-  >
-    PDF du RD mensuel
-  </button>
-</div>
+      <button
+        onClick={() => setFuelFiltersOpen(!fuelFiltersOpen)}
+        style={{
+          minWidth: "110px",
+          padding: "12px",
+          borderRadius: "12px",
+          border: "1px solid #398DCA",
+          background: "#111B28",
+          color: "#55B8FF",
+          fontWeight: "800",
+          cursor: "pointer"
+        }}
+      >
+        ☷ FILTRES
+      </button>
+    </div>
 
-   
-    <h3 style={{ color: "#d97706" }}>Pleins en attente</h3>
+    {fuelFiltersOpen && (
+      <div style={{
+        background: "#202C3B",
+        border: "1px solid #34465C",
+        borderRadius: "12px",
+        padding: "20px",
+        marginBottom: "22px",
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+        gap: "15px"
+      }}>
+        <label style={{ color: "#FFFFFF" }}>
+          Date de début
+          <input type="date" value={fuelDateFrom}
+            onChange={e => setFuelDateFrom(e.target.value)} />
+        </label>
 
-{fuels.filter(f => f.status === "pending" && ["all", "liters", "pending"].includes(fuelFilter)).map(f => (
-  <button
-    key={f.id}
-    className="panel"
-    style={{
-      display: "block",
-      width: "100%",
-      marginBottom: "12px",
-      textAlign: "left",
-      border: "2px solid #d97706"
-    }}
+        <label style={{ color: "#FFFFFF" }}>
+          Date de fin
+          <input type="date" value={fuelDateTo}
+            onChange={e => setFuelDateTo(e.target.value)} />
+        </label>
+
+        <label style={{ color: "#FFFFFF" }}>
+          Véhicule
+          <select value={fuelVehicleFilter}
+            onChange={e => setFuelVehicleFilter(e.target.value)}>
+            <option value="">Tous les véhicules</option>
+            {[...new Set(fuels.map(f =>
+              f.vehicles?.immatriculation
+            ).filter(Boolean))].sort().map(plate => (
+              <option key={plate} value={plate}>{plate}</option>
+            ))}
+          </select>
+        </label>
+
+        <label style={{ color: "#FFFFFF" }}>
+          Code mission
+          <input value={fuelMissionFilter}
+            onChange={e => setFuelMissionFilter(e.target.value)}
+            placeholder="Rechercher un code" />
+        </label>
+
+        <label style={{ color: "#FFFFFF" }}>
+          Localisation
+          <input value={fuelLocationFilter}
+            onChange={e => setFuelLocationFilter(e.target.value)}
+            placeholder="Rechercher un lieu" />
+        </label>
+
+        <label style={{ color: "#FFFFFF" }}>
+          Classement
+          <select value={fuelSort}
+            onChange={e => setFuelSort(e.target.value)}>
+            <option value="recent">Plus récents</option>
+            <option value="oldest">Plus anciens</option>
+            <option value="az">Véhicule A à Z</option>
+            <option value="za">Véhicule Z à A</option>
+          </select>
+        </label>
+
+        <button className="secondary" onClick={() => {
+          setFuelDateFrom("");
+          setFuelDateTo("");
+          setFuelVehicleFilter("");
+          setFuelMissionFilter("");
+          setFuelLocationFilter("");
+          setFuelSort("recent");
+        }}>
+          RÉINITIALISER LES FILTRES
+        </button>
+      </div>
+    )}
+
+    <div style={{
+      display: "flex",
+      gap: "12px",
+      alignItems: "center",
+      flexWrap: "wrap",
+      margin: "20px 0"
+    }}>
+      <label style={{ color: "#FFFFFF" }}>
+        Mois du RD :
+        <input type="month" value={rdMonth}
+          onChange={e => setRdMonth(e.target.value)} />
+      </label>
+      <button className="primary" onClick={generateMonthlyRD}>
+        PDF du RD mensuel
+      </button>
+    </div>
+
+    <h3 style={{ color: "#FFFFFF" }}>
+      {fuelCategory === "pending" ? "Pleins en attente" :
+       fuelCategory === "approved" ? "Pleins validés" :
+       "Pleins refusés"}
+      {" "}({filteredFuels.length})
+    </h3>
+
+    {filteredFuels.length === 0 ? (
+      <p className="empty">Aucun plein correspondant à ces critères.</p>
+    ) : filteredFuels.map(f => (
+      <button
+        key={f.id}
+        onClick={() => setSelectedFuel(f)}
+        style={{
+          display: "block",
+          width: "100%",
+          textAlign: "left",
+          marginBottom: "12px",
+          padding: "18px",
+          borderRadius: "12px",
+          border: "1px solid #34465C",
+          background: "#151D29",
+          color: "#FFFFFF",
+          cursor: "pointer"
+        }}
+      >
+        <strong style={{ color: "#55B8FF", fontSize: "17px" }}>
+          {f.vehicles?.immatriculation || "Véhicule non renseigné"}
+        </strong>
+        <p>{f.liters} litres · {f.mileage} km</p>
+        <p>{f.driver_name} · {dateFR(f.fuel_date || f.created_at)}</p>
+        <p>{f.mission_code || "Mission non renseignée"} · {f.fuel_location || "Lieu non renseigné"}</p>
+        <span style={{ color: "#55B8FF", fontWeight: "bold" }}>
+          CONSULTER LE DÉTAIL →
+        </span>
+      </button>
+    ))}
+  </section>
+)}
+
     onClick={() => setSelectedFuel(f)}
   >
     <strong>{f.vehicles?.immatriculation || "Véhicule"}</strong>
