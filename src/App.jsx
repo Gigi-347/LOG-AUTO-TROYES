@@ -1063,12 +1063,11 @@ const totalLiters = approvedFuels.reduce(
               Cette rubrique sera activée dans une prochaine étape.
             </p>
           )}
-              </section>
+                         </section>
+      </div>
+    );
+  }
 
-      
-    </div>
-  );
-}
   if (showFuelReview) {
   return (
     <div className="admin">
