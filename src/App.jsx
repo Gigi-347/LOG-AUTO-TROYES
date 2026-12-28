@@ -1389,7 +1389,27 @@ const totalLiters = approvedFuels.reduce(
 {activeSection === "VÉHICULE" && (
   <section className="panel">
     <h2>VÉHICULE</h2>
-    <p>Gestion et suivi de votre parc automobile.</p>
+   {vehicles.length === 0 ? (
+  <p className="empty">Aucun véhicule enregistré.</p>
+) : vehicles.map(v => (
+  <div className="vehicle-row" key={v.id}
+    onClick={() => {
+      setSelectedVehicle(v);
+      setVehicleTab("Informations");
+      setQrLink("");
+      setQrMsg("");
+    }}
+    style={{ cursor: "pointer" }}>
+    <div className="vehicle-symbol small">
+      <Truck size={18} />
+    </div>
+    <div>
+      <b>{v.immatriculation}</b>
+      <small>{v.marque || ""} {v.modele || ""}</small>
+    </div>
+    <span className="location">{v.kilometrage ?? "—"} km</span>
+  </div>
+))}
   </section>
 )}      
 {activeSection === "Tableau de bord" && <>
