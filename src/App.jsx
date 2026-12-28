@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
+import {
+  Truck, Fuel, CalendarClock, ShieldCheck,
+  AlertTriangle, MapPin, LogIn, QrCode, Plus, X
+} from "lucide-react";
+
 function Header() {
   return (
     <header className="premium-header">
