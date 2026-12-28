@@ -1759,9 +1759,6 @@ if (selectedFuel) {
     ))}
   </section>
 )}
-
-  </section>
-)}
 {selectedFuel && (
   <div style={{
     position: "fixed",
