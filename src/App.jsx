@@ -1717,7 +1717,12 @@ export default function App() {
         )}
       </main>
       <footer>
-        LOG AUTO TROYES · Gestion sécurisée du parc automobile
+       <span
+  onClick={() => setActiveSection("Tableau de bord")}
+  style={{ cursor: "pointer" }}
+>
+  LOG AUTO TROYES · Gestion sécurisée du parc automobile
+</span>
       </footer>
     </>
   );
