@@ -1414,25 +1414,7 @@ const totalLiters = approvedFuels.reduce(
 )}      
 {activeSection === "Tableau de bord" && <>
       {role === "admin" && (
-        <section className="panel">
-          <div className="panel-head">
-            <div>
-              <h3>Ajouter un modérateur</h3>
-              <p>Une invitation sécurisée sera envoyée par e-mail.</p>
-            </div>
-          </div>
-          <form onSubmit={inviteModerator}>
-            <label>Adresse e-mail du modérateur
-              <input type="email" value={inviteEmail}
-                onChange={e => setInviteEmail(e.target.value)}
-                required placeholder="nom@entreprise.fr" />
-            </label>
-            <button className="primary" disabled={inviteBusy}>
-              {inviteBusy ? "Envoi…" : "Envoyer l'invitation"}
-            </button>
-            {inviteMsg && <div className="notice">{inviteMsg}</div>}
-          </form>
-        </section>
+      
       )}
       {stats.pending > 0 && (
   <section className="panel" style={{
