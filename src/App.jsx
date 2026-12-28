@@ -568,6 +568,14 @@ function Dashboard({ session, onLogout }) {
   const [pendingFuels, setPendingFuels] = useState([]);
   const [selectedFuel, setSelectedFuel] = useState(null);
   const [fuelFilter, setFuelFilter] = useState("all");
+  const [fuelCategory, setFuelCategory] = useState("pending");
+const [fuelFiltersOpen, setFuelFiltersOpen] = useState(false);
+const [fuelDateFrom, setFuelDateFrom] = useState("");
+const [fuelDateTo, setFuelDateTo] = useState("");
+const [fuelVehicleFilter, setFuelVehicleFilter] = useState("");
+const [fuelMissionFilter, setFuelMissionFilter] = useState("");
+const [fuelLocationFilter, setFuelLocationFilter] = useState("");
+const [fuelSort, setFuelSort] = useState("recent");
   const [showFuelReview, setShowFuelReview] = useState(false);
   const [vehicles, setVehicles] = useState([]);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
