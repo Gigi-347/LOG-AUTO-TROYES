@@ -1789,7 +1789,11 @@ if (selectedFuel) {
 <p><b>Carte :</b> {selectedFuel.fuel_card || "Non renseigné"}</p>
 <p><b>Lieu du plein :</b> {selectedFuel.fuel_location || "Non renseigné"}</p>
 <p><b>Code mission :</b> {selectedFuel.mission_code || "Non renseigné"}</p>
-<p><b>Observation :</b> {selectedFuel.note || "Aucune"}</p>
+<p><b>Observation :</b> {
+  selectedFuel.note
+    ? selectedFuel.note
+    : "Aucune observation."
+}</p>
 <p><b>Ticket :</b> {selectedFuel.ticket_status === "forgot" ? "Absence de ticket et de photo de la pompe." : selectedFuel.ticket_status || "Non renseigné"}</p>
 {selectedFuel.status === "rejected" &&
   ["admin", "moderator"].includes(role) && (
