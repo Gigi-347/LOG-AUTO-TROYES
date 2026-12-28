@@ -1224,8 +1224,6 @@ const filteredFuels = fuels
       : plateA.localeCompare(plateB, "fr");
   });
 
-  ).length;
-  
 if (selectedFuel) {
   const fuel = selectedFuel;
 
