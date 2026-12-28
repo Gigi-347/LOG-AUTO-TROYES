@@ -1134,6 +1134,128 @@ const filteredFuels = fuels
   });
 
   ).length;
+  
+if (selectedFuel) {
+  const fuel = selectedFuel;
+
+  return (
+    <div className="admin">
+      <button className="secondary" onClick={() => setSelectedFuel(null)}>
+        ← Retour à la liste des pleins
+      </button>
+
+      <section className="panel" style={{
+        background: "#151D29",
+        color: "#FFFFFF",
+        marginTop: "20px",
+        padding: "25px",
+        border: "1px solid #34465C"
+      }}>
+        <h1 style={{ color: "#FFFFFF" }}>DÉTAIL DU PLEIN</h1>
+        <p style={{ color: "#55B8FF" }}>
+          {fuel.vehicles?.immatriculation || "Véhicule non renseigné"}
+        </p>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "18px",
+          marginTop: "25px"
+        }}>
+          {[
+            ["Chauffeur", fuel.driver_name],
+            ["Date", dateFR(fuel.fuel_date || fuel.created_at)],
+            ["Litres", `${fuel.liters ?? "—"} L`],
+            ["Kilométrage", `${fuel.mileage ?? "—"} km`],
+            ["Station", fuel.station],
+            ["Carburant", fuel.fuel_type],
+            ["Carte utilisée", fuel.fuel_card],
+            ["Lieu du plein", fuel.fuel_location],
+            ["Code mission", fuel.mission_code],
+            ["Ticket", fuel.ticket_status === "forgot"
+              ? "Absence de ticket et de photo"
+              : fuel.ticket_status]
+          ].map(([label, value]) => (
+            <div key={label} style={{
+              background: "#202C3B",
+              borderRadius: "10px",
+              padding: "15px"
+            }}>
+              <small style={{ color: "#91A6BD" }}>{label}</small>
+              <p style={{
+                color: "#FFFFFF",
+                fontWeight: "600",
+                margin: "7px 0 0"
+              }}>{value || "Non renseigné"}</p>
+            </div>
+          ))}
+        </div>
+
+        <div style={{
+          background: "#202C3B",
+          padding: "15px",
+          borderRadius: "10px",
+          marginTop: "18px"
+        }}>
+          <b>Observation</b>
+          <p>{fuel.note || "Aucune observation."}</p>
+        </div>
+
+        {fuel.receipt_url && (
+          <p style={{ marginTop: "20px" }}>
+            <a href={fuel.receipt_url} target="_blank" rel="noreferrer">
+              Consulter le justificatif
+            </a>
+          </p>
+        )}
+
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "12px",
+          marginTop: "25px"
+        }}>
+          {fuel.status === "pending" && (
+            <>
+              <button className="primary"
+                onClick={() => validate(fuel.id, "approved")}>
+                VALIDER LE PLEIN
+              </button>
+              <button className="secondary"
+                onClick={() => validate(fuel.id, "rejected")}>
+                REFUSER LE PLEIN
+              </button>
+            </>
+          )}
+
+          {fuel.status !== "pending" && (
+            <button className="primary" onClick={async () => {
+              const { error } = await supabase
+                .from("fuel_entries")
+                .update({
+                  status: "pending",
+                  reviewed_by: null,
+                  reviewed_at: null
+                })
+                .eq("id", fuel.id);
+
+              if (error) {
+                setErr("Impossible de remettre le plein en attente : " + error.message);
+                return;
+              }
+
+              setSelectedFuel(null);
+              await loadData();
+            }}>
+              ANNULER {fuel.status === "approved" ? "LA VALIDATION" : "LE REFUS"}
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
   if (selectedVehicle) {
     const v = selectedVehicle;
     return (
