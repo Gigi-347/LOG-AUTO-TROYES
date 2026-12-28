@@ -1386,7 +1386,12 @@ const totalLiters = approvedFuels.reduce(
     </div>
   </div>
 )}
-      
+{activeSection === "VÉHICULE" && (
+  <section className="panel">
+    <h2>VÉHICULE</h2>
+    <p>Gestion et suivi de votre parc automobile.</p>
+  </section>
+)}      
 {activeSection === "Tableau de bord" && <>
       {role === "admin" && (
         <section className="panel">
