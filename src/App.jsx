@@ -1823,7 +1823,7 @@ if (selectedFuel) {
       className="primary"
       onClick={() => {
         setActiveSection("ESSENCE");
-        setFuelFilter("pending");
+      setFuelCategory("pending");
       }}
     >
       Voir les pleins
