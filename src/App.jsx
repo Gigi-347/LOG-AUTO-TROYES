@@ -1415,24 +1415,26 @@ const totalLiters = approvedFuels.reduce(
 {activeSection === "Tableau de bord" && <>
   
       {stats.pending > 0 && (
-  <section className="panel" style={{
-    border: "2px solid #d97706",
-    marginBottom: "18px"
-  }}>
-    <div className="panel-head">
-      <div>
-        <h3>⚠️ Pleins à vérifier : {stats.pending}</h3>
-        <p>Des déclarations de carburant attendent votre validation.</p>
-      </div>
-      <button className="primary"
-       onClick={() => {
-  setActiveSection("ESSENCE");
-  setFuelFilter("pending");
-}}
-        Voir les pleins
-      </button>
+ <section className="panel" style={{
+  border: "2px solid #d97706",
+  marginBottom: "18px"
+}}>
+  <div className="panel-head">
+    <div>
+      <h3>⚠️ Pleins à vérifier : {stats.pending}</h3>
+      <p>Des déclarations de carburant attendent votre validation.</p>
     </div>
-  </section>
+    <button
+      className="primary"
+      onClick={() => {
+        setActiveSection("ESSENCE");
+        setFuelFilter("pending");
+      }}
+    >
+      Voir les pleins
+    </button>
+  </div>
+</section>
 )}
       <div className="stats">
         <div className="stat">
