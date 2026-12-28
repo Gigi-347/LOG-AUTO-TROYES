@@ -1305,7 +1305,7 @@ const totalLiters = approvedFuels.reduce(
 
 <h3 style={{ color: "red" }}>Pleins refusés</h3>
 
-{fuels.filter(f => f.status === "rejected" && fuelFilter === "rejected").map(f => (
+{fuels.filter(f => f.status === "rejected" && ["all", "liters", "rejected"].includes(fuelFilter)).map(f => (
   <button
     key={f.id}
     className="panel"
