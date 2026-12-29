@@ -2354,10 +2354,18 @@ if (selectedFuel) {
         }}
       >
         <div className="vehicle-card-photo">
-          <div className="vehicle-card-photo-placeholder">
-            <Truck size={64} />
-            <span>{v.marque} {v.modele}</span>
-          </div>
+         {v.photo_url ? (
+  <img
+    src={`${import.meta.env.BASE_URL}${v.photo_url}`}
+    alt={`${v.marque} ${v.modele}`}
+    className="vehicle-card-image"
+  />
+) : (
+  <div className="vehicle-card-photo-placeholder">
+    <Truck size={64} />
+    <span>{v.marque} {v.modele}</span>
+  </div>
+)}
 
           <div className="vehicle-card-overlay">
             <strong>{v.immatriculation}</strong>
