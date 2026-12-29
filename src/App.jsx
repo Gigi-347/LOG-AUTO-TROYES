@@ -2268,7 +2268,7 @@ if (selectedFuel) {
   </div>
 )}
 
-  {vehicleTab !== "Informations" && (
+ {!["Informations", "Historique des réparations"].includes(vehicleTab) && (
     <p className="empty">
       Cette rubrique sera activée dans une prochaine étape.
     </p>
