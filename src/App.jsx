@@ -2933,8 +2933,7 @@ if (data?.error) {
           <strong>{v.marque} {v.modele}</strong>
           <span>{v.categorie || "Véhicule"}</span>
           <span>{v.etat_service || "État non renseigné"}</span>
-        </div>
-        </div>
+               </div>
       </div>
     ))}
   </div>
