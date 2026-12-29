@@ -1137,6 +1137,7 @@ setPendingFuels(pendingWithReceipts);
         immatriculation: "",
         marque: "",
         modele: "",
+        photo_url: "",
         kilometrage: "",
         lieu_stationnement: "",
         plaque_militaire: "",
