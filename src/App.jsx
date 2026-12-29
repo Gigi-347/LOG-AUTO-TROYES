@@ -1330,6 +1330,10 @@ const ajouterDetachement = async (e) => {
   date_controle_technique: ""
 });
 const [showEditVehicle, setShowEditVehicle] = useState(false);
+  const [showRepairForm, setShowRepairForm] = useState(false);
+const [repairReason, setRepairReason] = useState("");
+const [repairBusy, setRepairBusy] = useState(false);
+const [activeRepair, setActiveRepair] = useState(null);
 const [editVehicleBusy, setEditVehicleBusy] = useState(false);
   const updateNewVehicle = (e) => {
     setNewVehicle({
