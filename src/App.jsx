@@ -2427,7 +2427,13 @@ if (data?.error) {
         <p>Ville : {d.ville}</p>
         <p>Territoire : {d.type_territoire || "Métropole"}</p>
         <p>Statut : {d.actif ? "Actif" : "Désactivé"}</p>
-
+<button
+  type="button"
+  className="at-button"
+  onClick={() => changerStatutDetachement(d)}
+>
+  {d.actif ? "DÉSACTIVER" : "RÉACTIVER"}
+</button>
        <button
   type="button"
   className="at-button"
