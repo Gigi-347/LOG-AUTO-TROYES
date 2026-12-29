@@ -2277,10 +2277,28 @@ if (data?.error) {
     required
   />
 
-  <label>
+<div style={{
+  display: "flex",
+  alignItems: "center",
+  gap: "18px",
+  margin: "12px 0",
+  flexWrap: "wrap"
+}}>
+  <span style={{ fontSize: "13px", color: "#aaa" }}>
+    Cochez pour choisir :
+  </span>
+
+  <label style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    fontSize: "14px",
+    cursor: "pointer"
+  }}>
     <input
       type="checkbox"
-      checked={!!nouveauDetachement.type_territoire}
+      style={{ width: "16px", height: "16px", margin: 0 }}
+      checked={nouveauDetachement.type_territoire === "DOM"}
       onChange={(e) => setNouveauDetachement({
         ...nouveauDetachement,
         type_territoire: e.target.checked ? "DOM" : ""
@@ -2289,9 +2307,16 @@ if (data?.error) {
     DOM
   </label>
 
-  <label>
+  <label style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    fontSize: "14px",
+    cursor: "pointer"
+  }}>
     <input
       type="checkbox"
+      style={{ width: "16px", height: "16px", margin: 0 }}
       checked={nouveauDetachement.type_territoire === "TOM"}
       onChange={(e) => setNouveauDetachement({
         ...nouveauDetachement,
@@ -2300,6 +2325,7 @@ if (data?.error) {
     />
     TOM
   </label>
+</div>
 
   <button type="submit" disabled={detachementBusy}>
     {detachementBusy ? "ENREGISTREMENT..." : "CRÉER LE DÉTACHEMENT"}
