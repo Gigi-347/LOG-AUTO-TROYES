@@ -605,6 +605,8 @@ const [fuelSort, setFuelSort] = useState("recent");
     date_controle_technique: ""
   });
   const [activeSection, setActiveSection] = useState("Tableau de bord");
+  const [menuOpen, setMenuOpen] = useState(false);
+const [menuCategory, setMenuCategory] = useState("");
   const [rdMonth, setRdMonth] = useState(
   new Date().toISOString().slice(0, 7)
 );
