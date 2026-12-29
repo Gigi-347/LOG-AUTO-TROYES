@@ -955,3 +955,56 @@ footer {
   object-fit: cover;
   display: block;
 }
+/* ===== FICHE VÉHICULE AUTO TROYES ===== */
+
+.vehicle-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+.vehicle-info-card {
+  background: #171b24;
+  border: 1px solid rgba(8, 124, 255, 0.45);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vehicle-info-card:hover {
+  border-color: #087cff;
+  box-shadow: 0 0 18px rgba(8, 124, 255, 0.16);
+}
+
+.vehicle-info-card h3 {
+  color: #36a0ff;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  margin: 0 0 20px;
+}
+
+.vehicle-info-card p {
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 10px 0;
+}
+
+.vehicle-info-card p b {
+  color: #aeb8c8;
+}
+
+/* Affichage sur téléphone */
+@media (max-width: 700px) {
+  .vehicle-info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .vehicle-info-card {
+    padding: 18px;
+  }
+}
