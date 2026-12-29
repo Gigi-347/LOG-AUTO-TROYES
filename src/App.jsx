@@ -611,9 +611,10 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [vehicleMsg, setVehicleMsg] = useState("");
   const [newVehicle, setNewVehicle] = useState({
     immatriculation: "",
-    marque: "",
-    modele: "",
-    kilometrage: "",
+   marque: "",
+modele: "",
+photo_url: "",
+kilometrage: "",
     lieu_stationnement: "",
     plaque_militaire: "",
     categorie: "",
