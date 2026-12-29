@@ -1342,6 +1342,8 @@ const [showEditVehicle, setShowEditVehicle] = useState(false);
 const [repairReason, setRepairReason] = useState("");
 const [repairBusy, setRepairBusy] = useState(false);
 const [activeRepair, setActiveRepair] = useState(null);
+  const [repairHistory, setRepairHistory] = useState([]);
+const [repairHistoryBusy, setRepairHistoryBusy] = useState(false);
 const [editVehicleBusy, setEditVehicleBusy] = useState(false);
   const updateNewVehicle = (e) => {
     setNewVehicle({
