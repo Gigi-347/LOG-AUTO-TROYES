@@ -1878,7 +1878,15 @@ if (selectedFuel) {
           }}>
           ← Retour au parc automobile
         </button>
-      <div className="vehicle-hero">
+     <div className="vehicle-hero">
+  {v.photo_url && (
+    <img
+      src={v.photo_url}
+      alt={`${v.marque} ${v.modele}`}
+      className="vehicle-photo"
+    />
+  )}
+
   <div>
     <span className="vehicle-eyebrow">FICHE VÉHICULE</span>
     <h1>{v.marque} {v.modele}</h1>
