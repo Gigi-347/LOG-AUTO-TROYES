@@ -1609,10 +1609,17 @@ if (selectedFuel) {
     >
       <div className="at-menu-panel">
         <div className="at-menu-header">
-          <div className="at-menu-logo">
-            <strong>AT</strong>
-            <span>AUTO TROYES</span>
-          </div>
+         <div className="at-menu-logo">
+  <img
+    src={`${import.meta.env.BASE_URL}logo-auto-troyes.webp`}
+    alt="AUTO TROYES"
+    style={{
+      width: "180px",
+      height: "110px",
+      objectFit: "contain"
+    }}
+  />
+</div>
 
           <button
             type="button"
