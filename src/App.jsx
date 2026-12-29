@@ -2280,7 +2280,59 @@ if (data?.error) {
   <section className="panel">
     <h2>GESTION DES DÉTACHEMENTS</h2>
     <p>Liste des détachements enregistrés.</p>
+<form onSubmit={ajouterDetachement} className="panel">
+  <h3>AJOUTER UN DÉTACHEMENT</h3>
 
+  <input
+    type="text"
+    placeholder="Nom du détachement"
+    value={nouveauDetachement.nom}
+    onChange={(e) => setNouveauDetachement({
+      ...nouveauDetachement,
+      nom: e.target.value
+    })}
+    required
+  />
+
+  <input
+    type="text"
+    placeholder="Ville"
+    value={nouveauDetachement.ville}
+    onChange={(e) => setNouveauDetachement({
+      ...nouveauDetachement,
+      ville: e.target.value
+    })}
+    required
+  />
+
+  <label>
+    <input
+      type="checkbox"
+      checked={!!nouveauDetachement.type_territoire}
+      onChange={(e) => setNouveauDetachement({
+        ...nouveauDetachement,
+        type_territoire: e.target.checked ? "DOM" : ""
+      })}
+    />
+    DOM
+  </label>
+
+  <label>
+    <input
+      type="checkbox"
+      checked={nouveauDetachement.type_territoire === "TOM"}
+      onChange={(e) => setNouveauDetachement({
+        ...nouveauDetachement,
+        type_territoire: e.target.checked ? "TOM" : ""
+      })}
+    />
+    TOM
+  </label>
+
+  <button type="submit" disabled={detachementBusy}>
+    {detachementBusy ? "ENREGISTREMENT..." : "CRÉER LE DÉTACHEMENT"}
+  </button>
+</form>
     {detachements.length === 0 ? (
       <p>Aucun détachement enregistré pour le moment.</p>
     ) : (
