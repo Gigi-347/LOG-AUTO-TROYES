@@ -1081,16 +1081,26 @@ setFuels(fuelsWithReceipts);
 );
 
 setPendingFuels(pendingWithReceipts);
-    const vv = await supabase.from("vehicles")
-      .select(`
-       id, immatriculation, marque, modele, photo_url, localisation,
-        lieu_stationnement, kilometrage, plaque_militaire,
-        categorie, date_mise_en_service, etat_service,
-        stationnement_habituel, unite_proprietaire,
-        unite_detentrice, date_visite_periodique,
-        date_controle_technique
-      `)
-      .order("immatriculation");
+   const vv = await supabase.from("vehicles")
+  .select(`
+    *,
+    id,
+    immatriculation,
+    marque,
+    modele,
+    photo_url,
+    kilometrage,
+    categorie,
+    etat_service,
+    ville,
+    type_territoire,
+    detachement_id,
+    localisation_detaillee,
+    atelier_auto_id,
+    date_visite_periodique,
+    date_controle_technique
+  `)
+  .order("immatriculation");
  if (vv.error) {
   setErr("Impossible de charger les véhicules : " + vv.error.message);
   return;
