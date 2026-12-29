@@ -2,7 +2,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { supabase } from "./lib/supabase";
 import {
   Truck, Fuel, CalendarClock, ShieldCheck,
-  AlertTriangle, MapPin, LogIn, QrCode, Plus, X
+  AlertTriangle, MapPin, LogIn, QrCode, Plus, X,
+  CarFront, MapPinned, Wrench, CalendarCheck, History
 } from "lucide-react";
 
 function dateFR(date) {
