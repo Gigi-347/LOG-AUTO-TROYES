@@ -1813,6 +1813,15 @@ if (selectedFuel) {
           ))}
         </div>
        <section className="panel">
+         <button
+  type="button"
+  className="at-button"
+  onClick={() => {
+    setActiveSection("MODIFIER VÉHICULE");
+  }}
+>
+  MODIFIER LES DÉTAILS DU VÉHICULE
+</button>
   <h2>{vehicleTab}</h2>
 
   {vehicleTab === "Informations" && (
