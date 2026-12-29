@@ -597,6 +597,33 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [showFuelReview, setShowFuelReview] = useState(false);
  const [vehicles, setVehicles] = useState([]);
 const [selectedVehicle, setSelectedVehicle] = useState(null);
+  useEffect(() => {
+  if (!selectedVehicle) {
+    setRepairHistory([]);
+    return;
+  }
+
+  const chargerHistorique = async () => {
+    setRepairHistoryBusy(true);
+
+    const { data, error } = await supabase
+      .from("reparations_vehicules")
+      .select("*")
+      .eq("vehicle_id", selectedVehicle.id)
+      .order("date_depot", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      setRepairHistory([]);
+    } else {
+      setRepairHistory(data || []);
+    }
+
+    setRepairHistoryBusy(false);
+  };
+
+  chargerHistorique();
+}, [selectedVehicle?.id]);
 
 const [detachements, setDetachements] = useState([]);
   const [detachementEnModification, setDetachementEnModification] = useState(null);
