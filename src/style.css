@@ -962,38 +962,22 @@ footer {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
   margin-top: 25px;
+  align-items: stretch;
 }
 
 .vehicle-info-card {
-  background: #171b24;
-  border: 1px solid rgba(8, 124, 255, 0.45);
-  border-radius: 12px;
-  padding: 24px;
+  background: linear-gradient(145deg, #1c2330, #121720);
+  border: 1px solid rgba(22, 140, 255, 0.4);
+  border-radius: 14px;
+  padding: 26px;
   min-width: 0;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
 .vehicle-info-card:hover {
-  border-color: #087cff;
-  box-shadow: 0 0 18px rgba(8, 124, 255, 0.16);
-}
-
-.vehicle-info-card h3 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #168cff;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  margin: 0 0 22px;
-}
-
-.vehicle-info-card h3 svg {
-  color: #168cff;
-  flex-shrink: 0;
-  filter: drop-shadow(0 0 6px rgba(22, 140, 255, 0.55));
+  border-color: #168cff;
+  transform: translateY(-3px);
 }
 
 /* Affichage sur téléphone */
