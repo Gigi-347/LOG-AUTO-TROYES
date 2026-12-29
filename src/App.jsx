@@ -1562,80 +1562,86 @@ if (selectedFuel) {
     <div className="admin">
       <div className="dash-head">
         <div>
+
 <div className="at-menu" ref={menuRef}>
   <button
     type="button"
     className="at-menu-toggle"
     onClick={() => {
-      setMenuOpen(!menuOpen);
+      setMenuOpen(true);
       setMenuCategory("");
     }}
   >
-    <span>{menuOpen ? "✕" : "☰"}</span>
+    <span>☰</span>
     <span>MENU</span>
   </button>
 
   {menuOpen && (
-    <div className="at-menu-panel">
-      <button
-        type="button"
-        onClick={() => setMenuCategory(menuCategory === "ESSENCE" ? "" : "ESSENCE")}
-      >
-        ESSENCE <span>›</span>
-      </button>
+    <div
+      className="at-menu-overlay"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          setMenuOpen(false);
+          setMenuCategory("");
+        }
+      }}
+    >
+      <div className="at-menu-panel">
+        <div className="at-menu-header">
+          <div className="at-menu-logo">
+            <strong>AT</strong>
+            <span>AUTO TROYES</span>
+          </div>
 
-      {menuCategory === "ESSENCE" && (
-        <div className="at-menu-sub">
-          <button type="button" onClick={() => {
-            setActiveSection("ESSENCE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>AJOUTER UN PLEIN</button>
-          <button type="button" onClick={() => {
-            setActiveSection("ESSENCE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>CONTRÔLER LES PLEINS</button>
-          <button type="button" onClick={() => {
-            setActiveSection("ESSENCE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>IMPRIMER MON RD MENSUEL</button>
+          <button
+            type="button"
+            className="at-menu-close"
+            onClick={() => {
+              setMenuOpen(false);
+              setMenuCategory("");
+            }}
+          >
+            ✕
+          </button>
         </div>
-      )}
 
-      <button
-        type="button"
-        onClick={() => setMenuCategory(menuCategory === "VÉHICULE" ? "" : "VÉHICULE")}
-      >
-        VÉHICULE <span>›</span>
-      </button>
+        <div className="at-menu-content">
+          <button
+            className="at-menu-category"
+            onClick={() => setMenuCategory(menuCategory === "ESSENCE" ? "" : "ESSENCE")}
+          >
+            ESSENCE <span>{menuCategory === "ESSENCE" ? "−" : "+"}</span>
+          </button>
 
-      {menuCategory === "VÉHICULE" && (
-        <div className="at-menu-sub">
-          <button type="button" onClick={() => {
-            setActiveSection("VÉHICULE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>VOIR MA FLOTTE</button>
-          <button type="button" onClick={() => {
-            setActiveSection("Tableau de bord");
-            setShowAddVehicle(true);
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>AJOUTER / SUPPRIMER UN VÉHICULE</button>
-          <button type="button" onClick={() => {
-            setActiveSection("VÉHICULE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>VOIR / MODIFIER LA LOCALISATION D’UN VÉHICULE</button>
-          <button type="button" onClick={() => {
-            setActiveSection("VÉHICULE");
-            setMenuOpen(false);
-            setMenuCategory("");
-          }}>CRÉER UNE FICHE ANOMALIE</button>
+          {menuCategory === "ESSENCE" && (
+            <div className="at-menu-sub">
+              <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>AJOUTER UN PLEIN</button>
+              <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>CONTRÔLER LES PLEINS</button>
+              <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>IMPRIMER MON RD MENSUEL</button>
+            </div>
+          )}
+
+          <button
+            className="at-menu-category"
+            onClick={() => setMenuCategory(menuCategory === "VÉHICULE" ? "" : "VÉHICULE")}
+          >
+            VÉHICULE <span>{menuCategory === "VÉHICULE" ? "−" : "+"}</span>
+          </button>
+
+          {menuCategory === "VÉHICULE" && (
+            <div className="at-menu-sub">
+              <button onClick={() => { setActiveSection("VÉHICULE"); setMenuOpen(false); }}>VOIR MA FLOTTE</button>
+              <button onClick={() => { setActiveSection("Tableau de bord"); setShowAddVehicle(true); setMenuOpen(false); }}>AJOUTER / SUPPRIMER UN VÉHICULE</button>
+              <button onClick={() => { setActiveSection("VÉHICULE"); setMenuOpen(false); }}>VOIR / MODIFIER LA LOCALISATION D’UN VÉHICULE</button>
+              <button onClick={() => { setActiveSection("VÉHICULE"); setMenuOpen(false); }}>CRÉER UNE FICHE ANOMALIE</button>
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="at-menu-footer">
+          AUTO TROYES · GESTION DE FLOTTE
+        </div>
+      </div>
     </div>
   )}
 </div>
