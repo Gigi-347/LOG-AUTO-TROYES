@@ -2854,13 +2854,6 @@ if (data?.error) {
                 <input name="categorie" value={newVehicle.categorie}
                   onChange={updateNewVehicle} />
               </label>
-          
-             
-            <label>Stationnement habituel
-              <input name="stationnement_habituel"
-                value={newVehicle.stationnement_habituel}
-                onChange={updateNewVehicle} />
-            </label>
             <div className="two">
               <label>Date de visite périodique
                 <input type="date" name="date_visite_periodique"
