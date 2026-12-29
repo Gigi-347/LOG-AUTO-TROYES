@@ -2934,6 +2934,7 @@ if (data?.error) {
           <span>{v.categorie || "Véhicule"}</span>
           <span>{v.etat_service || "État non renseigné"}</span>
         </div>
+        </div>
       </div>
     ))}
   </div>
