@@ -1925,6 +1925,20 @@ if (selectedFuel) {
   </button>
 )}
   <h2>{vehicleTab}</h2>
+         {v.etat_service === "En réparation" && repair && (
+  <div className="panel">
+    <h3>INFORMATIONS DE RÉPARATION</h3>
+
+    <p>
+      En réparation depuis :{" "}
+      {new Date(repair.date_depot).toLocaleDateString("fr-FR")}
+    </p>
+
+    <p>Atelier : {repair.atelier_auto_nom}</p>
+
+    <p>Motif : {repair.motif}</p>
+  </div>
+)}
 {showEditVehicle && (
   <form
     className="panel"
