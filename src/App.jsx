@@ -2843,17 +2843,15 @@ if (data?.error) {
                   onChange={updateNewVehicle} />
               </label>
             </div>
-       <div className="two">
+      <div className="two">
   <label>Catégorie
-    <input name="categorie" value={newVehicle.categorie}
-      onChange={updateNewVehicle} />
+    <input
+      name="categorie"
+      value={newVehicle.categorie}
+      onChange={updateNewVehicle}
+    />
   </label>
 </div>
-            <div className="two">
-              <label>Catégorie
-                <input name="categorie" value={newVehicle.categorie}
-                  onChange={updateNewVehicle} />
-              </label>
             <div className="two">
               <label>Date de visite périodique
                 <input type="date" name="date_visite_periodique"
