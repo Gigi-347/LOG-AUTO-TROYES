@@ -123,6 +123,32 @@ function DriverForm({ token }) {
 
         receipt_base64 = `data:${receipt.type};base64,${btoa(binary)}`;
       }
+      
+const { data, error } = await supabase.functions.invoke("driver-submit", {
+  body: {
+    action: "fuel",
+    token,
+    driver_name: form.driver_name,
+    fuel_date: new Date(form.date).toISOString(),
+    liters: form.liters,
+    total_price: 0,
+    mileage: form.mileage,
+    station: form.station,
+    fuel_type: form.fuel_type,
+    location: form.location,
+    card: form.card,
+    mission: form.mission,
+    note: [
+      form.note.trim(),
+      ...(form.card === "PERSO"
+        ? ["⚠️ DOSSIER REMBOURSEMENT ⚠️"]
+        : [])
+    ].filter(Boolean).join("\n"),
+    receipt_base64,
+    ticket_status: ticketStatus
+  }
+});
+
 
     
 
