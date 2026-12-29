@@ -949,7 +949,8 @@ const generateMonthlyRD = async () => {
             <th>Date du plein</th>
             <th>Plaque et véhicule (type)</th>
             <th>Nom du militaire</th>
-            <th>Kilométrage</th>
+<th>Code mission</th>
+<th>Kilométrage</th>
             <th>Litres</th>
             <th>Carburant</th>
             <th>Lieu</th>
