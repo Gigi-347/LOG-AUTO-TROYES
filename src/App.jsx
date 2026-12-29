@@ -2943,6 +2943,7 @@ if (data?.error) {
         Les QR codes sont disponibles dans les fiches véhicules.
       </div>
            </>}
+     </section>
     </div>
   </div>
   );
