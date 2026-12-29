@@ -1617,7 +1617,13 @@ if (selectedFuel) {
             <div className="at-menu-sub">
               <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>AJOUTER UN PLEIN</button>
               <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>CONTRÔLER LES PLEINS</button>
-              <button onClick={() => { setActiveSection("ESSENCE"); setMenuOpen(false); }}>IMPRIMER MON RD MENSUEL</button>
+             <button onClick={() => {
+  setActiveSection("RD");
+  setMenuOpen(false);
+  setMenuCategory("");
+}}>
+  IMPRIMER MON RD MENSUEL
+</button>
             </div>
           )}
 
