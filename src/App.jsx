@@ -21,7 +21,28 @@ function Header() {
   return (
     <header className="premium-header">
       <div className="premium-brand">
-        <div className="premium-logo">AT</div>
+       <button
+  type="button"
+  onClick={() => window.location.reload()}
+  aria-label="Retour à l'accueil et actualisation"
+  style={{
+    border: "none",
+    background: "transparent",
+    padding: 0,
+    cursor: "pointer"
+  }}
+>
+  <img
+    src={`${import.meta.env.BASE_URL}logo-auto-troyes.webp`}
+    alt="AUTO TROYES"
+    style={{
+      width: "75px",
+      height: "75px",
+      objectFit: "contain",
+      display: "block"
+    }}
+  />
+</button>
         <div>
           <b>AUTO <span>TROYES</span></b>
           <small>GESTION DE FLOTTE AUTOMOBILE</small>
