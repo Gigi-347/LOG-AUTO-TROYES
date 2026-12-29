@@ -2181,7 +2181,40 @@ if (selectedFuel) {
     </button>
   </form>
 )}
+         {vehicleTab === "Informations" && (
+  <div className="panel">
+    <h2>HISTORIQUE DES RÉPARATIONS</h2>
+
+    {repairHistoryBusy ? (
+      <p>Chargement de l'historique...</p>
+    ) : repairHistory.length === 0 ? (
+      <p>Aucune réparation enregistrée pour ce véhicule.</p>
+    ) : (
+      repairHistory.map((r) => (
+        <div key={r.id} className="panel">
+          <h3>{r.atelier_auto_nom}</h3>
+          <p><strong>Motif :</strong> {r.motif}</p>
+          <p>
+            <strong>Date de dépôt :</strong>{" "}
+            {new Date(r.date_depot).toLocaleDateString("fr-FR")}
+          </p>
+          <p>
+            <strong>Date de retour :</strong>{" "}
+            {r.date_retour
+              ? new Date(r.date_retour).toLocaleDateString("fr-FR")
+              : "Véhicule toujours en réparation"}
+          </p>
+          <p>
+            <strong>Statut :</strong>{" "}
+            {r.statut === "terminee" ? "Terminée" : "En cours"}
+          </p>
+        </div>
+      ))
+    )}
+  </div>
+)}
   {vehicleTab === "Informations" && (
+  
     <div>
       <h3>IDENTIFICATION</h3>
       <p><b>Immatriculation :</b> {v.immatriculation}</p>
