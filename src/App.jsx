@@ -2266,6 +2266,12 @@ if (selectedFuel) {
       <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
     </section>
 
+    <section className="vehicle-info-card">
+  <h3><History size={22} /> GESTION ET HISTORIQUE</h3>
+  <p><b>État actuel :</b> {v.etat_service || "En service"}</p>
+  <p><b>Dernière modification :</b> {dateFR(v.updated_at)}</p>
+  <p><b>Identifiant véhicule :</b> {v.id}</p>
+</section>
   </div>
 )}
 
