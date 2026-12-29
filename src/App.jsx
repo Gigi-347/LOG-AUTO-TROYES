@@ -1913,6 +1913,46 @@ if (selectedFuel) {
   MODIFIER LES DÉTAILS DU VÉHICULE
 </button>
          {v.etat_service !== "En réparation" && (
+        {v.etat_service === "En réparation" && (
+  <button
+    type="button"
+    className="at-button"
+    onClick={async () => {
+      if (!window.confirm("Confirmer le retour du véhicule au détachement ?")) return;
+
+      try {
+        const { error } = await supabase.rpc(
+          "retour_vehicule_reparation",
+          {
+            p_vehicle_id: v.id,
+            p_detachement_id: null
+          }
+        );
+
+        if (error) throw error;
+
+        await loadData();
+
+        const { data, error: vehicleError } = await supabase
+          .from("vehicles")
+          .select("*")
+          .eq("id", v.id)
+          .single();
+
+        if (vehicleError) throw vehicleError;
+
+        setSelectedVehicle(data);
+        setActiveRepair(null);
+
+        alert("Le véhicule est de retour dans son détachement.");
+      } catch (error) {
+        alert("Erreur : " + error.message);
+      }
+    }}
+  >
+    RETOUR AU DÉTACHEMENT
+  </button>
+)}
   <button
     type="button"
     className="at-button"
