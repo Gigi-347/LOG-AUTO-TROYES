@@ -2265,29 +2265,49 @@ if (selectedFuel) {
             {vehicleMsg && <div className="notice">{vehicleMsg}</div>}
           </form>
         )}
-        {vehicles.length === 0 ? (
-          <p className="empty">Aucun véhicule enregistré pour le moment.</p>
-        ) : vehicles.map(v => (
-          <div className="vehicle-row" key={v.id}
-            onClick={() => {
-              setSelectedVehicle(v);
-              setVehicleTab("Informations");
-              setQrLink("");
-              setQrMsg("");
-            }}
-            style={{ cursor: "pointer" }}>
-            <div className="vehicle-symbol small">
-              <Truck size={18} />
-            </div>
-            <div>
-              <b>{v.immatriculation}</b>
-              <small>{v.marque || ""} {v.modele || ""}</small>
-            </div>
-            <span className="location">
-              {v.kilometrage ?? "—"} km
+      
+{vehicles.length === 0 ? (
+  <p className="empty">
+    Aucun véhicule enregistré pour le moment.
+  </p>
+) : (
+  <div className="vehicle-inventory">
+    {vehicles.map(v => (
+      <div
+        className="vehicle-card"
+        key={v.id}
+        onClick={() => {
+          setSelectedVehicle(v);
+          setVehicleTab("Informations");
+          setQrLink("");
+          setQrMsg("");
+        }}
+      >
+        <div className="vehicle-card-photo">
+          <div className="vehicle-card-photo-placeholder">
+            <Truck size={64} />
+            <span>{v.marque} {v.modele}</span>
+          </div>
+
+          <div className="vehicle-card-overlay">
+            <strong>{v.immatriculation}</strong>
+            <span>{v.kilometrage ?? "—"} km</span>
+            <span>
+              {v.localisation || v.lieu_stationnement || "Localisation non renseignée"}
             </span>
           </div>
-        ))}
+        </div>
+
+        <div className="vehicle-card-info">
+          <strong>{v.marque} {v.modele}</strong>
+          <span>{v.categorie || "Véhicule"}</span>
+          <span>{v.etat_service || "État non renseigné"}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
       </section>
       <div className="notice info">
         <QrCode size={18} />
