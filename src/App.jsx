@@ -1647,10 +1647,17 @@ if (selectedFuel) {
                   return;
                 }
 
-                if (data?.error || !data?.success) {
-                  setErr("Suppression impossible : " + (data?.error || "Erreur inconnue."));
-                  return;
-                }
+              if (error) {
+  let details = error.message;
+
+  try {
+    const response = await error.context.json();
+    details = response?.error || details;
+  } catch {}
+
+  alert("ERREUR SUPPRESSION : " + details);
+  return;
+}
 
                 setSelectedVehicle(null);
                 setQrLink("");
