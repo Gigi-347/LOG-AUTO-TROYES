@@ -124,17 +124,12 @@ function DriverForm({ token }) {
         receipt_base64 = `data:${receipt.type};base64,${btoa(binary)}`;
       }
 
-      const automaticNotes = [];
-
-      if (form.card === "PERSO") {
-        automaticNotes.push("⚠️ DOSSIER REMBOURSEMENT ⚠️");
-      }
-
-    const observations = [
+     const observations = [
   form.note.trim(),
-  ...automaticNotes
+  ...(form.card === "PERSO"
+    ? ["⚠️ DOSSIER REMBOURSEMENT ⚠️"]
+    : [])
 ].filter(Boolean).join("\n");
-
       const { data, error } = await supabase.functions.invoke("driver-submit", {
         body: {
           action: "fuel",
