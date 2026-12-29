@@ -1137,7 +1137,24 @@ setPendingFuels(pendingWithReceipts);
   return;
 }
 
-setVehicles(vv.data || []);
+const vehiclesWithPhotos = await Promise.all(
+  (vv.data || []).map(async (vehicle) => {
+    if (!vehicle.photo_url) {
+      return { ...vehicle, photo_signed_url: null };
+    }
+
+    const { data, error } = await supabase.storage
+      .from("vehicle-photos")
+      .createSignedUrl(vehicle.photo_url, 3600);
+
+    return {
+      ...vehicle,
+      photo_signed_url: error ? null : data?.signedUrl || null
+    };
+  })
+);
+
+setVehicles(vehiclesWithPhotos);
 
 const { data: detachmentsData, error: detachmentsError } =
   await supabase
