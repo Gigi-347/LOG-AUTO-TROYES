@@ -827,7 +827,8 @@ const generateMonthlyRD = async () => {
           <strong>${escapeHTML(v.immatriculation || "—")}</strong><br>
           ${escapeHTML(vehicule || "—")}
         </td>
-        <td>${escapeHTML(f.driver_name || "—")}</td>
+       <td>${escapeHTML(f.driver_name || "—")}</td>
+<td>${escapeHTML(f.mission_code || "—")}</td>
         <td>${escapeHTML(f.mileage)} km</td>
         <td>${escapeHTML(f.liters)} L</td>
         <td>${escapeHTML(f.fuel_type || "—")}</td>
