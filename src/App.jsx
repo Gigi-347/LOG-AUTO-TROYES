@@ -1329,7 +1329,7 @@ const ajouterDetachement = async (e) => {
   date_visite_periodique: "",
   date_controle_technique: ""
 });
-
+const [showEditVehicle, setShowEditVehicle] = useState(false);
 const [editVehicleBusy, setEditVehicleBusy] = useState(false);
   const updateNewVehicle = (e) => {
     setNewVehicle({
