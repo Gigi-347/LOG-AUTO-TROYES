@@ -1812,33 +1812,46 @@ if (selectedFuel) {
             </button>
           ))}
         </div>
-        <section className="panel">
-          <h2>{vehicleTab}</h2>
-          {vehicleTab === "Informations" && (
-            <div>
-              <p><b>Immatriculation :</b> {v.immatriculation}</p>
-              <p><b>Marque :</b> {v.marque}</p>
-              <p><b>Modèle :</b> {v.modele}</p>
-              <p><b>Localisation :</b> {v.lieu_stationnement || v.localisation || "Non renseignée"}</p>
-              <p><b>Kilométrage :</b> {v.kilometrage ?? "Non renseigné"} km</p>
-              <p><b>Plaque militaire :</b> {v.plaque_militaire || "Non renseignée"}</p>
-              <p><b>Catégorie :</b> {v.categorie || "Non renseignée"}</p>
-              <p><b>Date de mise en service :</b> {dateFR(v.date_mise_en_service)}</p>
-              <p><b>État de service :</b> {v.etat_service || "Non renseigné"}</p>
-              <p><b>Stationnement habituel :</b> {v.stationnement_habituel || "Non renseigné"}</p>
-              <p><b>Unité propriétaire :</b> {v.unite_proprietaire || "Non renseignée"}</p>
-              <p><b>Unité détentrice :</b> {v.unite_detentrice || "Non renseignée"}</p>
-              <p><b>Visite périodique :</b> {dateFR(v.date_visite_periodique)}</p>
-              <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
-            </div>
-          )}
-         
-          {vehicleTab !== "Informations" && (
-            <p className="empty">
-              Cette rubrique sera activée dans une prochaine étape.
-            </p>
-          )}
-        </section>
+       <section className="panel">
+  <h2>{vehicleTab}</h2>
+
+  {vehicleTab === "Informations" && (
+    <div>
+      <h3>IDENTIFICATION</h3>
+      <p><b>Immatriculation :</b> {v.immatriculation}</p>
+      <p><b>Marque :</b> {v.marque || "Non renseignée"}</p>
+      <p><b>Modèle :</b> {v.modele || "Non renseigné"}</p>
+      <p><b>Catégorie :</b> {v.categorie || "Non renseignée"}</p>
+      <p><b>Kilométrage :</b> {v.kilometrage ?? "Non renseigné"} km</p>
+
+      <h3>AFFECTATION GÉOGRAPHIQUE</h3>
+      <p><b>Ville :</b> {v.ville || "Non renseignée"}</p>
+      <p><b>Territoire :</b> {v.type_territoire || "Métropole"}</p>
+      <p><b>Détachement :</b> {
+        detachements.find(d => d.id === v.detachement_id)?.nom || "Non affecté"
+      }</p>
+      <p><b>Localisation actuelle :</b> {
+        v.localisation_detaillee || "Non renseignée"
+      }</p>
+
+      <h3>AFFECTATION ATELIER AUTO</h3>
+      <p><b>Atelier rattaché :</b> {
+        ateliersAuto.find(a => a.id === v.atelier_auto_id)?.nom || "Aucun atelier"
+      }</p>
+
+      <h3>ÉTAT ET ÉCHÉANCES</h3>
+      <p><b>État de service :</b> {v.etat_service || "En service"}</p>
+      <p><b>Visite périodique :</b> {dateFR(v.date_visite_periodique)}</p>
+      <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
+    </div>
+  )}
+
+  {vehicleTab !== "Informations" && (
+    <p className="empty">
+      Cette rubrique sera activée dans une prochaine étape.
+    </p>
+  )}
+</section>
 
         {role === "admin" && (
           <section className="panel" style={{ marginTop: "20px" }}>
