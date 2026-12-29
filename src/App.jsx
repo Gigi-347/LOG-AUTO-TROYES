@@ -1935,25 +1935,25 @@ if (data?.error) {
             <span>{menuCategory === "ORGANISATION" ? "−" : "+"}</span>
           </button>
 
-          {menuCategory === "ORGANISATION" && (
-            <div className="at-menu-sub">
-              <button onClick={() => {
-                setActiveSection("ORGANISATION");
-                setMenuOpen(false);
-                setMenuCategory("");
-              }}>
-                GÉRER LES DÉTACHEMENTS
-              </button>
+         {menuCategory === "ORGANISATION" && (
+  <div className="at-menu-sub">
+    <button onClick={() => {
+      setActiveSection("DÉTACHEMENTS");
+      setMenuOpen(false);
+      setMenuCategory("");
+    }}>
+      GÉRER LES DÉTACHEMENTS
+    </button>
 
-              <button onClick={() => {
-                setActiveSection("ORGANISATION");
-                setMenuOpen(false);
-                setMenuCategory("");
-              }}>
-                GÉRER LES ATELIERS AUTO
-              </button>
-            </div>
-          )}
+    <button onClick={() => {
+      setActiveSection("ATELIERS");
+      setMenuOpen(false);
+      setMenuCategory("");
+    }}>
+      GÉRER LES ATELIERS AUTO
+    </button>
+  </div>
+)}
         </div>
 
         <div className="at-menu-footer">
