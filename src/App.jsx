@@ -2181,7 +2181,7 @@ if (selectedFuel) {
     </button>
   </form>
 )}
-         {vehicleTab === "Informations" && (
+        {vehicleTab === "Historique des réparations" && (
   <div className="panel">
     <h2>HISTORIQUE DES RÉPARATIONS</h2>
 
