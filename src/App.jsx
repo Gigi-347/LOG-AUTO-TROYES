@@ -932,17 +932,18 @@ const generateMonthlyRD = async () => {
       </div>
 
       <table>
-        <colgroup>
-          <col style="width: 9%">
-          <col style="width: 11%">
-          <col style="width: 16%">
-          <col style="width: 13%">
-          <col style="width: 10%">
-          <col style="width: 7%">
-          <col style="width: 10%">
-          <col style="width: 12%">
-          <col style="width: 12%">
-        </colgroup>
+       <colgroup>
+  <col style="width: 8%">
+  <col style="width: 10%">
+  <col style="width: 15%">
+  <col style="width: 12%">
+  <col style="width: 10%">
+  <col style="width: 10%">
+  <col style="width: 6%">
+  <col style="width: 9%">
+  <col style="width: 10%">
+  <col style="width: 10%">
+</colgroup>
         <thead>
           <tr>
             <th>N° ticket</th>
