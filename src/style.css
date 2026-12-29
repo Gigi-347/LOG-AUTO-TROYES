@@ -1008,3 +1008,63 @@ footer {
     padding: 18px;
   }
 }
+/* EN-TÊTE FICHE VÉHICULE */
+
+.vehicle-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 30px;
+  margin: 22px 0;
+  background: linear-gradient(120deg, #171b24, #222b3a);
+  border: 1px solid rgba(8, 124, 255, 0.5);
+  border-radius: 14px;
+}
+
+.vehicle-eyebrow {
+  color: #36a0ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.vehicle-hero h1 {
+  margin: 12px 0 5px;
+  font-size: clamp(26px, 4vw, 38px);
+  color: #ffffff;
+}
+
+.vehicle-registration {
+  color: #aeb8c8;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.vehicle-status {
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: 1px solid;
+}
+
+.vehicle-status.active {
+  color: #55d99b;
+  border-color: #25885b;
+  background: rgba(37, 136, 91, 0.15);
+}
+
+.vehicle-status.repair {
+  color: #ffbd55;
+  border-color: #b77b20;
+  background: rgba(183, 123, 32, 0.15);
+}
+
+.vehicle-status.out {
+  color: #ff7777;
+  border-color: #a33a3a;
+  background: rgba(163, 58, 58, 0.15);
+}
