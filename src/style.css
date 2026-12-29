@@ -980,21 +980,20 @@ footer {
 }
 
 .vehicle-info-card h3 {
-  color: #36a0ff;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #168cff;
+  font-size: 15px;
+  font-weight: 800;
   letter-spacing: 1.5px;
-  margin: 0 0 20px;
+  margin: 0 0 22px;
 }
 
-.vehicle-info-card p {
-  color: #ffffff;
-  font-size: 14px;
-  line-height: 1.7;
-  margin: 10px 0;
-}
-
-.vehicle-info-card p b {
-  color: #aeb8c8;
+.vehicle-info-card h3 svg {
+  color: #168cff;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(22, 140, 255, 0.55));
 }
 
 /* Affichage sur téléphone */
