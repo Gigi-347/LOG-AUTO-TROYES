@@ -2214,36 +2214,45 @@ if (selectedFuel) {
   </div>
 )}
   {vehicleTab === "Informations" && (
-  
-    <div>
+  <div className="vehicle-info-grid">
+
+    <section className="vehicle-info-card">
       <h3>IDENTIFICATION</h3>
-      <p><b>Immatriculation :</b> {v.immatriculation}</p>
       <p><b>Marque :</b> {v.marque || "Non renseignée"}</p>
       <p><b>Modèle :</b> {v.modele || "Non renseigné"}</p>
+      <p><b>Immatriculation :</b> {v.immatriculation}</p>
       <p><b>Catégorie :</b> {v.categorie || "Non renseignée"}</p>
       <p><b>Kilométrage :</b> {v.kilometrage ?? "Non renseigné"} km</p>
+    </section>
 
-      <h3>AFFECTATION GÉOGRAPHIQUE</h3>
+    <section className="vehicle-info-card">
+      <h3>AFFECTATION</h3>
       <p><b>Ville :</b> {v.ville || "Non renseignée"}</p>
       <p><b>Territoire :</b> {v.type_territoire || "Métropole"}</p>
       <p><b>Détachement :</b> {
         detachements.find(d => d.id === v.detachement_id)?.nom || "Non affecté"
       }</p>
-      <p><b>Localisation actuelle :</b> {
+      <p><b>Localisation :</b> {
         v.localisation_detaillee || "Non renseignée"
       }</p>
+    </section>
 
-      <h3>AFFECTATION ATELIER AUTO</h3>
+    <section className="vehicle-info-card">
+      <h3>ATELIER AUTO</h3>
       <p><b>Atelier rattaché :</b> {
         ateliersAuto.find(a => a.id === v.atelier_auto_id)?.nom || "Aucun atelier"
       }</p>
-
-      <h3>ÉTAT ET ÉCHÉANCES</h3>
       <p><b>État de service :</b> {v.etat_service || "En service"}</p>
+    </section>
+
+    <section className="vehicle-info-card">
+      <h3>ÉCHÉANCES</h3>
       <p><b>Visite périodique :</b> {dateFR(v.date_visite_periodique)}</p>
       <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
-    </div>
-  )}
+    </section>
+
+  </div>
+)}
 
   {vehicleTab !== "Informations" && (
     <p className="empty">
