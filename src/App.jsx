@@ -2684,6 +2684,14 @@ if (data?.error) {
               })}
             >
               MODIFIER
+            
+            </button>
+                        <button
+              type="button"
+              className="at-button"
+              onClick={() => changerStatutAtelier(a)}
+            >
+              {a.actif ? "DÉSACTIVER" : "RÉACTIVER"}
             </button>
           </>
              )}
