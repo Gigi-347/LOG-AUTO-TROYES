@@ -3266,6 +3266,34 @@ if (data?.error) {
           <form className="form" onSubmit={addVehicle}
             style={{ marginTop: "18px" }}>
             <h3>Informations du véhicule</h3>
+            <label>
+  Photo du véhicule
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files?.[0] || null;
+      setNewVehiclePhoto(file);
+      setPhotoPreview(file ? URL.createObjectURL(file) : "");
+    }}
+  />
+</label>
+
+{photoPreview && (
+  <div style={{ marginTop: "12px" }}>
+    <img
+      src={photoPreview}
+      alt="Aperçu du véhicule"
+      style={{
+        width: "100%",
+        maxWidth: "320px",
+        maxHeight: "220px",
+        objectFit: "cover",
+        borderRadius: "12px"
+      }}
+    />
+  </div>
+)}
             <div className="two">
               <label>Immatriculation *
                 <input name="immatriculation"
