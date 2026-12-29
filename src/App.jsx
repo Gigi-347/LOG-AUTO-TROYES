@@ -2854,16 +2854,7 @@ if (data?.error) {
                 <input name="categorie" value={newVehicle.categorie}
                   onChange={updateNewVehicle} />
               </label>
-              <label>État de service
-                <select name="etat_service"
-                  value={newVehicle.etat_service}
-                  onChange={updateNewVehicle}>
-                  <option value="En service">En service</option>
-                  <option value="Immobilisé">Immobilisé</option>
-                  <option value="Hors service">Hors service</option>
-                </select>
-              </label>
-            </div>
+             
                       <div className="two">
               <label>Unité propriétaire
                 <input name="unite_proprietaire"
