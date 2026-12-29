@@ -593,3 +593,222 @@ footer {
     white-space: nowrap;
   }
 }
+
+/* ===== MENU HAMBURGER AUTO TROYES ===== */
+
+.at-menu {
+  position: relative;
+  z-index: 1000;
+}
+
+.at-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #111923;
+  border: 1px solid #168cff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.at-menu-toggle:hover {
+  background: #087de0;
+}
+
+.at-menu-toggle span:first-child {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.at-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  animation: atFadeIn 0.25s ease;
+}
+
+.at-menu-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  width: 100%;
+  padding: 35px 7%;
+  color: #ffffff;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(0, 111, 220, 0.13), transparent 40%),
+    #080d14;
+  animation: atSlideIn 0.35s ease;
+}
+
+.at-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+}
+
+.at-menu-logo {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  letter-spacing: 2px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.at-menu-logo strong {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+  background: #087de0;
+  border-radius: 8px;
+  font-size: 22px;
+}
+
+.at-menu-logo span {
+  color: #ffffff;
+}
+
+.at-menu-close {
+  width: 48px;
+  height: 48px;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  font-size: 23px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.at-menu-close:hover {
+  color: #ffffff;
+  background: #087de0;
+  border-color: #087de0;
+  transform: rotate(90deg);
+}
+
+.at-menu-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 55px auto;
+}
+
+.at-menu-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 25px 5px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  text-align: left;
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.at-menu-category span {
+  color: #168cff;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.at-menu-category:hover {
+  color: #168cff;
+  padding-left: 18px;
+}
+
+.at-menu-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 0 25px 25px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  animation: atFadeIn 0.25s ease;
+}
+
+.at-menu-sub button {
+  width: 100%;
+  padding: 15px 12px;
+  color: #cbd5e1;
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.at-menu-sub button:hover {
+  color: #ffffff;
+  background: rgba(8,125,224,0.12);
+  border-left-color: #168cff;
+  padding-left: 22px;
+}
+
+.at-menu-footer {
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  color: #718096;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+@keyframes atFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes atSlideIn {
+  from { opacity: 0.7; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .at-menu-panel {
+    padding: 22px 6%;
+  }
+
+  .at-menu-content {
+    margin: 35px auto;
+  }
+
+  .at-menu-category {
+    padding: 22px 3px;
+    letter-spacing: 2px;
+  }
+
+  .at-menu-sub {
+    padding-left: 12px;
+  }
+
+  .at-menu-sub button {
+    font-size: 12px;
+  }
+}
+
