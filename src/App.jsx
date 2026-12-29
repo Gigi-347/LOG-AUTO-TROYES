@@ -1152,6 +1152,30 @@ const ajouterDetachement = async (e) => {
     setDetachementBusy(false);
   }
 };
+  const modifierDetachement = async (e) => {
+  e.preventDefault();
+
+  if (!detachementEnModification) return;
+
+  try {
+    const { error } = await supabase
+      .from("detachements")
+      .update({
+        nom: detachementEnModification.nom.trim(),
+        ville: detachementEnModification.ville.trim(),
+        type_territoire: detachementEnModification.type_territoire || null
+      })
+      .eq("id", detachementEnModification.id);
+
+    if (error) throw error;
+
+    await loadData();
+    setDetachementEnModification(null);
+    alert("Détachement modifié avec succès.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
+  }
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
