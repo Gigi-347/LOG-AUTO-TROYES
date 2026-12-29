@@ -1085,3 +1085,25 @@ footer {
 .vehicle-actions button {
   margin: 0;
 }
+/* ONGLET FICHE VÉHICULE */
+
+.vehicle-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #303b4d;
+}
+
+.vehicle-tabs button {
+  border-radius: 7px;
+  padding: 12px 17px;
+}
+
+@media (max-width: 600px) {
+  .vehicle-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
