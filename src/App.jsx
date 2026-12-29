@@ -1898,6 +1898,35 @@ if (data?.error) {
               <button onClick={() => { setActiveSection("VÉHICULE"); setMenuOpen(false); }}>CRÉER UNE FICHE ANOMALIE</button>
             </div>
           )}
+                    <button
+            className="at-menu-category"
+            onClick={() => setMenuCategory(
+              menuCategory === "ORGANISATION" ? "" : "ORGANISATION"
+            )}
+          >
+            ORGANISATION
+            <span>{menuCategory === "ORGANISATION" ? "−" : "+"}</span>
+          </button>
+
+          {menuCategory === "ORGANISATION" && (
+            <div className="at-menu-sub">
+              <button onClick={() => {
+                setActiveSection("ORGANISATION");
+                setMenuOpen(false);
+                setMenuCategory("");
+              }}>
+                GÉRER LES DÉTACHEMENTS
+              </button>
+
+              <button onClick={() => {
+                setActiveSection("ORGANISATION");
+                setMenuOpen(false);
+                setMenuCategory("");
+              }}>
+                GÉRER LES ATELIERS AUTO
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="at-menu-footer">
