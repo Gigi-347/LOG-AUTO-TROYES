@@ -772,10 +772,14 @@ footer {
 }
 
 .at-menu-category:hover {
-  color: #168cff;
+  color: #ffffff;
+  background: rgba(8, 124, 255, 0.12);
   padding-left: 18px;
 }
 
+.at-menu-category:hover span {
+  color: #36a0ff;
+}
 .at-menu-sub {
   display: flex;
   flex-direction: column;
