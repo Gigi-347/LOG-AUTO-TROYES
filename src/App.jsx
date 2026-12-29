@@ -1496,6 +1496,8 @@ atelier_auto_id: "",
         date_visite_periodique: "",
         date_controle_technique: ""
       });
+      setNewVehiclePhoto(null);
+      setPhotoPreview("");
       setVehicleMsg("Véhicule enregistré.");
     } catch (error) {
       setVehicleMsg(error.message || "Impossible d'ajouter le véhicule.");
