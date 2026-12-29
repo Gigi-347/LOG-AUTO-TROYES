@@ -1437,6 +1437,23 @@ const [editVehicleBusy, setEditVehicleBusy] = useState(false);
       if (!Number.isSafeInteger(mileage) || mileage < 0) {
         throw new Error("Le kilométrage doit être un nombre entier positif.");
       }
+      let photoUrl = newVehicle.photo_url || null;
+
+if (newVehiclePhoto) {
+  const extension = newVehiclePhoto.name.split(".").pop().toLowerCase();
+  const fileName = `${crypto.randomUUID()}.${extension}`;
+  const filePath = `vehicules/${fileName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from("vehicle-photos")
+    .upload(filePath, newVehiclePhoto, {
+      upsert: false
+    });
+
+  if (uploadError) throw uploadError;
+
+  photoUrl = filePath;
+}
       const payload = {
         immatriculation: registration,
         marque: newVehicle.marque.trim(),
