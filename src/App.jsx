@@ -607,6 +607,15 @@ const [detachements, setDetachements] = useState([]);
 });
 const [detachementBusy, setDetachementBusy] = useState(false);
 const [ateliersAuto, setAteliersAuto] = useState([]);
+  const [nouvelAtelier, setNouvelAtelier] = useState({
+  nom: "",
+  ville: "",
+  type_territoire: ""
+});
+
+const [atelierEnModification, setAtelierEnModification] = useState(null);
+
+const [atelierBusy, setAtelierBusy] = useState(false);
   const [vehicleTab, setVehicleTab] = useState("Informations");
   const [err, setErr] = useState("");
   const [role, setRole] = useState("");
