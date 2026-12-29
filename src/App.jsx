@@ -757,23 +757,24 @@ const generateMonthlyRD = async () => {
 
   const { data, error } = await supabase
     .from("fuel_entries")
-    .select(`
-      fuel_date,
-      driver_name,
-      liters,
-      mileage,
-      ticket_number,
-      ticket_status,
-      fuel_type,
-      fuel_card,
-      fuel_location,
-      vehicles(
-        immatriculation,
-        marque,
-        modele,
-        categorie
-      )
-    `)
+   .select(`
+  fuel_date,
+  driver_name,
+  mission_code,
+  liters,
+  mileage,
+  ticket_number,
+  ticket_status,
+  fuel_type,
+  fuel_card,
+  fuel_location,
+  vehicles(
+    immatriculation,
+    marque,
+    modele,
+    categorie
+  )
+`)
     .eq("status", "approved")
     .gte("fuel_date", start.toISOString())
     .lt("fuel_date", end.toISOString());
