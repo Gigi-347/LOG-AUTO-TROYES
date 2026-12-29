@@ -2849,12 +2849,7 @@ if (data?.error) {
                   value={newVehicle.lieu_stationnement}
                   onChange={updateNewVehicle} />
               </label>
-              <label>Plaque militaire
-                <input name="plaque_militaire"
-                  value={newVehicle.plaque_militaire}
-                  onChange={updateNewVehicle} />
-              </label>
-            </div>
+                        </div>
             <div className="two">
               <label>Catégorie
                 <input name="categorie" value={newVehicle.categorie}
@@ -2870,12 +2865,7 @@ if (data?.error) {
                 </select>
               </label>
             </div>
-            <label>Date de mise en service
-              <input type="date" name="date_mise_en_service"
-                value={newVehicle.date_mise_en_service}
-                onChange={updateNewVehicle} />
-            </label>
-            <div className="two">
+                      <div className="two">
               <label>Unité propriétaire
                 <input name="unite_proprietaire"
                   value={newVehicle.unite_proprietaire}
