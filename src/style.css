@@ -357,13 +357,51 @@ button.secondary,
   font-weight: 700;
 }
 
+/* BOUTONS AUTO TROYES — STYLE UNIFIÉ */
+
+button,
+button.primary,
+.primary,
+button.secondary,
+.secondary,
 button.danger,
-.danger {
-  padding: 12px 18px;
-  border: 1px solid #9c343d;
-  border-radius: 4px;
-  background: #491d26;
-  color: #ffb9c0;
+.danger,
+.at-button {
+  padding: 11px 22px;
+  border: 1px solid #087cff;
+  border-radius: 6px;
+  background: #171b24;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+button:hover,
+button.primary:hover,
+.primary:hover,
+button.secondary:hover,
+.secondary:hover,
+button.danger:hover,
+.danger:hover,
+.at-button:hover {
+  background: #087cff;
+  color: #ffffff;
+  border-color: #087cff;
+  box-shadow: 0 0 14px rgba(8, 124, 255, 0.35);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 /* FORMULAIRES */
