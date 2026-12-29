@@ -1998,7 +1998,10 @@ if (selectedFuel) {
     DÉPÔT À L'ATELIER AUTO
   </button>
 )}
+</section>
 
+<section className="vehicle-content">
+  
 <h2>{vehicleTab}</h2>
          {v.etat_service === "En réparation" && repair && (
   <div className="panel">
