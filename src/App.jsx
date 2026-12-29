@@ -1834,6 +1834,9 @@ if (selectedFuel) {
 
   if (selectedVehicle) {
     const v = selectedVehicle;
+    const repair = Array.isArray(activeRepair)
+  ? activeRepair.find(r => r.vehicle_id === v.id)
+  : null;
     return (
       <div className="admin">
        
