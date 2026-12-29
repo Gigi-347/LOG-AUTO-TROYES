@@ -1132,6 +1132,14 @@ if (workshopsError) {
 
 setDetachements(detachmentsData || []);
 setAteliersAuto(workshopsData || []);
+    const { data: repairData, error: repairError } = await supabase
+  .from("reparations_vehicules")
+  .select("*")
+  .eq("statut", "en_cours");
+
+if (repairError) throw repairError;
+
+setActiveRepair(repairData || []);
 setErr("");
   };
 const ajouterDetachement = async (e) => {
