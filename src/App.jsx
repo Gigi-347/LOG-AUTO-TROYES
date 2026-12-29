@@ -696,6 +696,9 @@ kilometrage: "",
     date_visite_periodique: "",
     date_controle_technique: ""
   });
+  const [newVehiclePhoto, setNewVehiclePhoto] = useState(null);
+const [photoPreview, setPhotoPreview] = useState("");
+const [photoAnalysisBusy, setPhotoAnalysisBusy] = useState(false);
   const [activeSection, setActiveSection] = useState("Tableau de bord");
   const [menuOpen, setMenuOpen] = useState(false);
 const [menuCategory, setMenuCategory] = useState("");
