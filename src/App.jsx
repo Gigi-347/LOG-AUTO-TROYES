@@ -1877,11 +1877,21 @@ if (selectedFuel) {
           ))}
         </div>
        <section className="panel">
-         <button
+       <button
   type="button"
   className="at-button"
   onClick={() => {
-    setActiveSection("MODIFIER VÉHICULE");
+    setEditVehicle({
+      ville: v.ville || "",
+      type_territoire: v.type_territoire || "",
+      detachement_id: v.detachement_id || "",
+      localisation_detaillee: v.localisation_detaillee || "",
+      atelier_auto_id: v.atelier_auto_id || "",
+      kilometrage: v.kilometrage ?? "",
+      date_visite_periodique: v.date_visite_periodique || "",
+      date_controle_technique: v.date_controle_technique || ""
+    });
+    setShowEditVehicle(true);
   }}
 >
   MODIFIER LES DÉTAILS DU VÉHICULE
