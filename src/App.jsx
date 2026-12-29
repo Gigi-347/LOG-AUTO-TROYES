@@ -599,6 +599,12 @@ const [fuelSort, setFuelSort] = useState("recent");
 const [selectedVehicle, setSelectedVehicle] = useState(null);
 
 const [detachements, setDetachements] = useState([]);
+  const [nouveauDetachement, setNouveauDetachement] = useState({
+  nom: "",
+  ville: "",
+  type_territoire: ""
+});
+const [detachementBusy, setDetachementBusy] = useState(false);
 const [ateliersAuto, setAteliersAuto] = useState([]);
   const [vehicleTab, setVehicleTab] = useState("Informations");
   const [err, setErr] = useState("");
