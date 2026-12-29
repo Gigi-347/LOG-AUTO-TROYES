@@ -1901,6 +1901,18 @@ if (selectedFuel) {
 >
   MODIFIER LES DÉTAILS DU VÉHICULE
 </button>
+         {v.etat_service !== "En réparation" && (
+  <button
+    type="button"
+    className="at-button"
+    onClick={() => {
+      setRepairReason("");
+      setShowRepairForm(true);
+    }}
+  >
+    DÉPÔT À L'ATELIER AUTO
+  </button>
+)}
   <h2>{vehicleTab}</h2>
 {showEditVehicle && (
   <form
