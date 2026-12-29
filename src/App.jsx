@@ -748,7 +748,8 @@ const [menuCategory, setMenuCategory] = useState("");
     showFuelReview,
     vehicleTab
   ]);
-  const generateMonthlyRD = async () => {
+ 
+const generateMonthlyRD = async () => {
   const [year, month] = rdMonth.split("-").map(Number);
 
   const start = new Date(year, month - 1, 1);
@@ -756,7 +757,23 @@ const [menuCategory, setMenuCategory] = useState("");
 
   const { data, error } = await supabase
     .from("fuel_entries")
-    .select("fuel_date, liters, mileage, ticket_number, vehicles(immatriculation)")
+    .select(`
+      fuel_date,
+      driver_name,
+      liters,
+      mileage,
+      ticket_number,
+      ticket_status,
+      fuel_type,
+      fuel_card,
+      fuel_location,
+      vehicles(
+        immatriculation,
+        marque,
+        modele,
+        categorie
+      )
+    `)
     .eq("status", "approved")
     .gte("fuel_date", start.toISOString())
     .lt("fuel_date", end.toISOString());
@@ -767,11 +784,11 @@ const [menuCategory, setMenuCategory] = useState("");
   }
 
   const rows = (data || []).sort((a, b) => {
-    const plateA = a.vehicles?.immatriculation || "";
-    const plateB = b.vehicles?.immatriculation || "";
+    const plaqueA = a.vehicles?.immatriculation || "";
+    const plaqueB = b.vehicles?.immatriculation || "";
 
-    return plateA.localeCompare(plateB) ||
-      new Date(b.fuel_date) - new Date(a.fuel_date);
+    return plaqueA.localeCompare(plaqueB) ||
+      new Date(a.fuel_date) - new Date(b.fuel_date);
   });
 
   if (rows.length === 0) {
@@ -788,15 +805,36 @@ const [menuCategory, setMenuCategory] = useState("");
       "'": "&#39;"
     })[char]);
 
-  const lines = rows.map(f => `
-    <tr>
-      <td>${escapeHTML(f.vehicles?.immatriculation || "—")}</td>
-      <td>${new Date(f.fuel_date).toLocaleDateString("fr-FR")}</td>
-      <td>${escapeHTML(f.liters)} L</td>
-      <td>${escapeHTML(f.mileage)} km</td>
-      <td>${escapeHTML(String(f.ticket_number ?? "").padStart(3, "0"))}</td>
-    </tr>
-  `).join("");
+  const lines = rows.map(f => {
+    const v = f.vehicles || {};
+
+    const vehicule = [
+      v.marque,
+      v.modele,
+      v.categorie ? `(${v.categorie})` : ""
+    ].filter(Boolean).join(" ");
+
+    const ticket = f.ticket_number != null
+      ? String(f.ticket_number).padStart(3, "0")
+      : (f.ticket_status === "forgot" ? "Sans ticket" : "—");
+
+    return `
+      <tr>
+        <td>${escapeHTML(ticket)}</td>
+        <td>${escapeHTML(new Date(f.fuel_date).toLocaleDateString("fr-FR"))}</td>
+        <td>
+          <strong>${escapeHTML(v.immatriculation || "—")}</strong><br>
+          ${escapeHTML(vehicule || "—")}
+        </td>
+        <td>${escapeHTML(f.driver_name || "—")}</td>
+        <td>${escapeHTML(f.mileage)} km</td>
+        <td>${escapeHTML(f.liters)} L</td>
+        <td>${escapeHTML(f.fuel_type || "—")}</td>
+        <td>${escapeHTML(f.fuel_location || "—")}</td>
+        <td>${escapeHTML(f.fuel_card || "—")}</td>
+      </tr>
+    `;
+  }).join("");
 
   const printWindow = window.open("", "_blank");
 
@@ -806,33 +844,125 @@ const [menuCategory, setMenuCategory] = useState("");
   }
 
   printWindow.document.write(`
-    <html>
-      <head>
-        <title>RD mensuel ${rdMonth}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 25px; }
-          h1 { text-align: center; }
-          table { width: 100%; border-collapse: collapse; }
-          th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-          th { background: #eee; }
-        </style>
-      </head>
-      <body>
-        <h1>RELEVÉ DE DISTRIBUTION MENSUEL</h1>
-        <p>Mois : ${rdMonth}</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Immatriculation</th>
-              <th>Date</th>
-              <th>Litres</th>
-              <th>Kilométrage</th>
-              <th>N° ticket</th>
-            </tr>
-          </thead>
-          <tbody>${lines}</tbody>
-        </table>
-      </body>
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <title>RD mensuel AUTO TROYES ${rdMonth}</title>
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 8mm;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          color: #111;
+          margin: 0;
+          font-size: 8px;
+        }
+
+        h1 {
+          text-align: center;
+          font-size: 17px;
+          margin: 0 0 5px;
+        }
+
+        .subtitle {
+          text-align: center;
+          font-size: 10px;
+          margin-bottom: 14px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+        }
+
+        th, td {
+          border: 1px solid #555;
+          padding: 5px 3px;
+          text-align: center;
+          vertical-align: middle;
+          overflow-wrap: anywhere;
+        }
+
+        th {
+          background: #e8edf3;
+          font-size: 7.5px;
+          font-weight: bold;
+        }
+
+        td {
+          font-size: 7.5px;
+          line-height: 1.3;
+        }
+
+        tbody tr:nth-child(even) {
+          background: #f3f5f7;
+        }
+
+        thead {
+          display: table-header-group;
+        }
+
+        tr {
+          break-inside: avoid;
+        }
+
+        .footer {
+          margin-top: 10px;
+          text-align: right;
+          font-size: 7px;
+          color: #555;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>AUTO TROYES</h1>
+      <div class="subtitle">
+        RELEVÉ DE DISTRIBUTION MENSUEL — ${escapeHTML(rdMonth)}
+      </div>
+
+      <table>
+        <colgroup>
+          <col style="width: 9%">
+          <col style="width: 11%">
+          <col style="width: 16%">
+          <col style="width: 13%">
+          <col style="width: 10%">
+          <col style="width: 7%">
+          <col style="width: 10%">
+          <col style="width: 12%">
+          <col style="width: 12%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>N° ticket</th>
+            <th>Date du plein</th>
+            <th>Plaque et véhicule (type)</th>
+            <th>Nom du militaire</th>
+            <th>Kilométrage</th>
+            <th>Litres</th>
+            <th>Carburant</th>
+            <th>Lieu</th>
+            <th>Carte essence</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lines}
+        </tbody>
+      </table>
+
+      <div class="footer">
+        AUTO TROYES · Gestion de flotte automobile
+      </div>
+    </body>
     </html>
   `);
 
@@ -840,6 +970,7 @@ const [menuCategory, setMenuCategory] = useState("");
   printWindow.focus();
   printWindow.print();
 };
+
   const loadData = async () => {
     if (!supabase) return;
     const [v, p, a, f, pf] = await Promise.all([
