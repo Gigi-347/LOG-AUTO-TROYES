@@ -1142,6 +1142,43 @@ setAteliersAuto(workshopsData || []);
     setVehicles(vv.data || []);
     setErr("");
   };
+const ajouterDetachement = async (e) => {
+  e.preventDefault();
+  setDetachementBusy(true);
+
+  try {
+    const nom = nouveauDetachement.nom.trim();
+    const ville = nouveauDetachement.ville.trim();
+
+    if (!nom || !ville) {
+      throw new Error("Le nom et la ville sont obligatoires.");
+    }
+
+    const { error } = await supabase
+      .from("detachements")
+      .insert({
+        nom,
+        ville,
+        type_territoire: nouveauDetachement.type_territoire || null
+      });
+
+    if (error) throw error;
+
+    await loadData();
+
+    setNouveauDetachement({
+      nom: "",
+      ville: "",
+      type_territoire: ""
+    });
+
+    alert("Détachement créé avec succès.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
+  } finally {
+    setDetachementBusy(false);
+  }
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
