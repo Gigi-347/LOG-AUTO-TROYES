@@ -2904,6 +2904,69 @@ if (data?.error) {
                   onChange={updateNewVehicle} />
               </label>
             </div>
+                        <h3>Affectation géographique</h3>
+
+            <label>Ville
+              <input
+                name="ville"
+                value={newVehicle.ville}
+                onChange={updateNewVehicle}
+                placeholder="Ex : Ajaccio"
+              />
+            </label>
+
+            <label>Territoire
+              <select
+                name="type_territoire"
+                value={newVehicle.type_territoire}
+                onChange={updateNewVehicle}
+              >
+                <option value="">Métropole / Non précisé</option>
+                <option value="DOM">DOM</option>
+                <option value="TOM">TOM</option>
+              </select>
+            </label>
+
+            <label>Détachement de rattachement
+              <select
+                name="detachement_id"
+                value={newVehicle.detachement_id}
+                onChange={updateNewVehicle}
+              >
+                <option value="">Choisir un détachement</option>
+                {detachements.filter(d => d.actif).map(d => (
+                  <option key={d.id} value={d.id}>
+                    {d.nom} — {d.ville}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>Localisation actuelle
+              <input
+                name="localisation_detaillee"
+                value={newVehicle.localisation_detaillee}
+                onChange={updateNewVehicle}
+                placeholder="Ex : Parking de la caserne"
+              />
+            </label>
+
+            <h3>Affectation atelier auto</h3>
+
+            <label>Atelier auto rattaché
+              <select
+                name="atelier_auto_id"
+                value={newVehicle.atelier_auto_id}
+                onChange={updateNewVehicle}
+              >
+                <option value="">Choisir un atelier</option>
+                {ateliersAuto.filter(a => a.actif).map(a => (
+                  <option key={a.id} value={a.id}>
+                    {a.nom} — {a.ville}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button className="primary full" disabled={vehicleBusy}>
               {vehicleBusy ? "Enregistrement…" : "Enregistrer le véhicule"}
             </button>
