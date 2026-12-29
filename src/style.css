@@ -913,3 +913,25 @@ footer {
   object-fit: cover;
   display: block;
 }
+/* Boutons AUTO TROYES */
+.at-button {
+  background: #171b24;
+  color: #ffffff;
+  border: 1px solid #087cff;
+  border-radius: 6px;
+  padding: 11px 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.at-button:hover {
+  background: #087cff;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(8, 124, 255, 0.35);
+}
+
+.at-button:active {
+  transform: scale(0.97);
+}
