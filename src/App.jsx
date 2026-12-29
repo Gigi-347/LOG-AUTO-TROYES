@@ -1784,22 +1784,7 @@ if (selectedFuel) {
       </div>
     )}
 
-    <div style={{
-      display: "flex",
-      gap: "12px",
-      alignItems: "center",
-      flexWrap: "wrap",
-      margin: "20px 0"
-    }}>
-      <label style={{ color: "#FFFFFF" }}>
-        Mois du RD :
-        <input type="month" value={rdMonth}
-          onChange={e => setRdMonth(e.target.value)} />
-      </label>
-      <button className="primary" onClick={generateMonthlyRD}>
-        PDF du RD mensuel
-      </button>
-    </div>
+   
 
     <h3 style={{ color: "#FFFFFF" }}>
       {fuelCategory === "pending" ? "Pleins en attente" :
