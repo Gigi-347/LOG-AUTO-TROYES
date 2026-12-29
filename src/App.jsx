@@ -1913,7 +1913,7 @@ if (selectedFuel) {
           display: "flex", gap: "8px",
           flexWrap: "wrap", margin: "20px 0"
         }}>
-          {["Informations", "Entretiens", "Anomalies", "Cartes essence", "Documents"].map(tab => (
+          {["Informations", "Historique des réparations", "Anomalies", "Cartes essence", "Documents"].map(tab => (
             <button key={tab}
               className={vehicleTab === tab ? "primary" : "secondary"}
               onClick={() => setVehicleTab(tab)}>
