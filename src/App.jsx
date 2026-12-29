@@ -2843,13 +2843,12 @@ if (data?.error) {
                   onChange={updateNewVehicle} />
               </label>
             </div>
-            <div className="two">
-              <label>Lieu de stationnement
-                <input name="lieu_stationnement"
-                  value={newVehicle.lieu_stationnement}
-                  onChange={updateNewVehicle} />
-              </label>
-                        </div>
+       <div className="two">
+  <label>Catégorie
+    <input name="categorie" value={newVehicle.categorie}
+      onChange={updateNewVehicle} />
+  </label>
+</div>
             <div className="two">
               <label>Catégorie
                 <input name="categorie" value={newVehicle.categorie}
