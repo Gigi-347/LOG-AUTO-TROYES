@@ -607,6 +607,7 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [qrLink, setQrLink] = useState("");
   const [qrMsg, setQrMsg] = useState("");
   const [showAddVehicle, setShowAddVehicle] = useState(false);
+  const [vehicleGalleryCategory, setVehicleGalleryCategory] = useState("Tous");
   const [vehicleBusy, setVehicleBusy] = useState(false);
   const [vehicleMsg, setVehicleMsg] = useState("");
   const [newVehicle, setNewVehicle] = useState({
