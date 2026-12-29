@@ -1923,10 +1923,7 @@ if (selectedFuel) {
             )}
           </section>
         )}
-        <div style={{
-          display: "flex", gap: "8px",
-          flexWrap: "wrap", margin: "20px 0"
-        }}>
+       <div className="vehicle-tabs">
           {["Informations", "Historique des réparations", "Anomalies", "Cartes essence", "Documents"].map(tab => (
             <button key={tab}
               className={vehicleTab === tab ? "primary" : "secondary"}
