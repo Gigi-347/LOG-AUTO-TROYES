@@ -2232,7 +2232,7 @@ if (selectedFuel) {
   <div className="vehicle-info-grid">
 
     <section className="vehicle-info-card">
-      <h3>IDENTIFICATION</h3>
+      <h3><CarFront size={22} /> IDENTIFICATION</h3>
       <p><b>Marque :</b> {v.marque || "Non renseignée"}</p>
       <p><b>Modèle :</b> {v.modele || "Non renseigné"}</p>
       <p><b>Immatriculation :</b> {v.immatriculation}</p>
@@ -2241,7 +2241,7 @@ if (selectedFuel) {
     </section>
 
     <section className="vehicle-info-card">
-      <h3>AFFECTATION</h3>
+      <h3><MapPinned size={22} /> AFFECTATION</h3>
       <p><b>Ville :</b> {v.ville || "Non renseignée"}</p>
       <p><b>Territoire :</b> {v.type_territoire || "Métropole"}</p>
       <p><b>Détachement :</b> {
@@ -2253,7 +2253,7 @@ if (selectedFuel) {
     </section>
 
     <section className="vehicle-info-card">
-      <h3>ATELIER AUTO</h3>
+     <h3><Wrench size={22} /> ATELIER AUTO</h3>
       <p><b>Atelier rattaché :</b> {
         ateliersAuto.find(a => a.id === v.atelier_auto_id)?.nom || "Aucun atelier"
       }</p>
@@ -2261,7 +2261,7 @@ if (selectedFuel) {
     </section>
 
     <section className="vehicle-info-card">
-      <h3>ÉCHÉANCES</h3>
+      <h3><CalendarCheck size={22} /> ÉCHÉANCES</h3>
       <p><b>Visite périodique :</b> {dateFR(v.date_visite_periodique)}</p>
       <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
     </section>
