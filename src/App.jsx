@@ -2176,6 +2176,24 @@ if (data?.error) {
     </div>
   </div>
 )}
+          {activeSection === "ORGANISATION" && (
+  <section className="panel">
+    <h2>ORGANISATION</h2>
+    <p>Gestion des détachements et des ateliers automobiles.</p>
+
+    <div className="two">
+      <div className="panel">
+        <h3>DÉTACHEMENTS</h3>
+        <p>Créer et gérer les détachements.</p>
+      </div>
+
+      <div className="panel">
+        <h3>ATELIERS AUTO</h3>
+        <p>Créer et gérer les ateliers automobiles.</p>
+      </div>
+    </div>
+  </section>
+)}
           {activeSection === "RD" && (
   <section className="panel">
     <h2>RELEVÉ DE DISTRIBUTION MENSUEL</h2>
