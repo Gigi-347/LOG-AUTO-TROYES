@@ -2413,17 +2413,18 @@ if (data?.error) {
         <p>Territoire : {d.type_territoire || "Métropole"}</p>
         <p>Statut : {d.actif ? "Actif" : "Désactivé"}</p>
 
-        <button
-          type="button"
-          onClick={() => setDetachementEnModification({
-            id: d.id,
-            nom: d.nom,
-            ville: d.ville,
-            type_territoire: d.type_territoire || ""
-          })}
-        >
-          MODIFIER
-        </button>
+       <button
+  type="button"
+  className="at-button"
+  onClick={() => setDetachementEnModification({
+    id: d.id,
+    nom: d.nom,
+    ville: d.ville,
+    type_territoire: d.type_territoire || ""
+  })}
+>
+  MODIFIER
+</button>
       </>
     )}
   </div>
