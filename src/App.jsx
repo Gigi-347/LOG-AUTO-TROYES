@@ -1935,7 +1935,7 @@ if (selectedFuel) {
             </button>
           ))}
         </div>
-       <section className="panel">
+     <section className="vehicle-actions">
        <button
   type="button"
   className="at-button"
