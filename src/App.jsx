@@ -2671,11 +2671,11 @@ if (data?.error) {
             </button>
           </>
         )}
-      </div>
-    ))}
-  </div>
+   </div>
 )}
-          {activeSection === "RD" && (
+  </section>
+)}
+{activeSection === "RD" && (
   <section className="panel">
     <h2>RELEVÉ DE DISTRIBUTION MENSUEL</h2>
 
