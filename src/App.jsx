@@ -2203,22 +2203,47 @@ if (data?.error) {
     </div>
   </div>
 )}
-          {activeSection === "ORGANISATION" && (
+       {activeSection === "DÉTACHEMENTS" && (
   <section className="panel">
-    <h2>ORGANISATION</h2>
-    <p>Gestion des détachements et des ateliers automobiles.</p>
+    <h2>GESTION DES DÉTACHEMENTS</h2>
+    <p>Liste des détachements enregistrés.</p>
 
-    <div className="two">
-      <div className="panel">
-        <h3>DÉTACHEMENTS</h3>
-        <p>Créer et gérer les détachements.</p>
+    {detachements.length === 0 ? (
+      <p>Aucun détachement enregistré pour le moment.</p>
+    ) : (
+      <div className="two">
+        {detachements.map((d) => (
+          <div className="panel" key={d.id}>
+            <h3>{d.nom}</h3>
+            <p>Ville : {d.ville}</p>
+            <p>Territoire : {d.type_territoire || "Métropole"}</p>
+            <p>Statut : {d.actif ? "Actif" : "Désactivé"}</p>
+          </div>
+        ))}
       </div>
+    )}
+  </section>
+)}
 
-      <div className="panel">
-        <h3>ATELIERS AUTO</h3>
-        <p>Créer et gérer les ateliers automobiles.</p>
+{activeSection === "ATELIERS" && (
+  <section className="panel">
+    <h2>GESTION DES ATELIERS AUTO</h2>
+    <p>Liste des ateliers automobiles enregistrés.</p>
+
+    {ateliersAuto.length === 0 ? (
+      <p>Aucun atelier automobile enregistré pour le moment.</p>
+    ) : (
+      <div className="two">
+        {ateliersAuto.map((a) => (
+          <div className="panel" key={a.id}>
+            <h3>{a.nom}</h3>
+            <p>Ville : {a.ville}</p>
+            <p>Territoire : {a.type_territoire || "Métropole"}</p>
+            <p>Statut : {a.actif ? "Actif" : "Désactivé"}</p>
+          </div>
+        ))}
       </div>
-    </div>
+    )}
   </section>
 )}
           {activeSection === "RD" && (
