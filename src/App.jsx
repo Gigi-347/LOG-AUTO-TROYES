@@ -1319,6 +1319,18 @@ const ajouterDetachement = async (e) => {
       supabase.removeChannel(channel);
     };
   }, []);
+  const [editVehicle, setEditVehicle] = useState({
+  ville: "",
+  type_territoire: "",
+  detachement_id: "",
+  localisation_detaillee: "",
+  atelier_auto_id: "",
+  kilometrage: "",
+  date_visite_periodique: "",
+  date_controle_technique: ""
+});
+
+const [editVehicleBusy, setEditVehicleBusy] = useState(false);
   const updateNewVehicle = (e) => {
     setNewVehicle({
       ...newVehicle,
