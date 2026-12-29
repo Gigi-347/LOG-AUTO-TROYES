@@ -607,6 +607,32 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [activeSection, setActiveSection] = useState("Tableau de bord");
   const [menuOpen, setMenuOpen] = useState(false);
 const [menuCategory, setMenuCategory] = useState("");
+  const menuRef = useRef(null);
+  useEffect(() => {
+  const fermerMenuExterieur = (event) => {
+    if (menuRef.current && !menuRef.current.contains(event.target)) {
+      setMenuOpen(false);
+      setMenuCategory("");
+    }
+  };
+
+  const fermerAvecEchap = (event) => {
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+      setMenuCategory("");
+    }
+  };
+
+  document.addEventListener("mousedown", fermerMenuExterieur);
+  document.addEventListener("touchstart", fermerMenuExterieur);
+  document.addEventListener("keydown", fermerAvecEchap);
+
+  return () => {
+    document.removeEventListener("mousedown", fermerMenuExterieur);
+    document.removeEventListener("touchstart", fermerMenuExterieur);
+    document.removeEventListener("keydown", fermerAvecEchap);
+  };
+}, []);
   const [rdMonth, setRdMonth] = useState(
   new Date().toISOString().slice(0, 7)
 );
