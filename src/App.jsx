@@ -2670,8 +2670,10 @@ if (data?.error) {
               MODIFIER
             </button>
           </>
-        )}
-   </div>
+             )}
+      </div>
+    ))}
+  </div>
 )}
   </section>
 )}
