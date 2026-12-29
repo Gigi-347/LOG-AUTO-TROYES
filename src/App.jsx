@@ -2596,21 +2596,84 @@ if (data?.error) {
     {atelierBusy ? "ENREGISTREMENT..." : "CRÉER L'ATELIER AUTO"}
   </button>
 </form>
-    {ateliersAuto.length === 0 ? (
-      <p>Aucun atelier automobile enregistré pour le moment.</p>
-    ) : (
-      <div className="two">
-        {ateliersAuto.map((a) => (
-          <div className="panel" key={a.id}>
+  {ateliersAuto.length === 0 ? (
+  <p>Aucun atelier automobile enregistré pour le moment.</p>
+) : (
+  <div className="two">
+    {ateliersAuto.map((a) => (
+      <div className="panel" key={a.id}>
+        {atelierEnModification?.id === a.id ? (
+          <form onSubmit={modifierAtelier}>
+            <h3>MODIFIER L'ATELIER AUTO</h3>
+
+            <input
+              type="text"
+              value={atelierEnModification.nom}
+              onChange={(e) => setAtelierEnModification({
+                ...atelierEnModification,
+                nom: e.target.value
+              })}
+              required
+            />
+
+            <input
+              type="text"
+              value={atelierEnModification.ville}
+              onChange={(e) => setAtelierEnModification({
+                ...atelierEnModification,
+                ville: e.target.value
+              })}
+              required
+            />
+
+            <select
+              value={atelierEnModification.type_territoire}
+              onChange={(e) => setAtelierEnModification({
+                ...atelierEnModification,
+                type_territoire: e.target.value
+              })}
+            >
+              <option value="">Métropole</option>
+              <option value="DOM">DOM</option>
+              <option value="TOM">TOM</option>
+            </select>
+
+            <button type="submit" className="at-button">
+              ENREGISTRER
+            </button>
+
+            <button
+              type="button"
+              className="at-button"
+              onClick={() => setAtelierEnModification(null)}
+            >
+              ANNULER
+            </button>
+          </form>
+        ) : (
+          <>
             <h3>{a.nom}</h3>
             <p>Ville : {a.ville}</p>
             <p>Territoire : {a.type_territoire || "Métropole"}</p>
             <p>Statut : {a.actif ? "Actif" : "Désactivé"}</p>
-          </div>
-        ))}
+
+            <button
+              type="button"
+              className="at-button"
+              onClick={() => setAtelierEnModification({
+                id: a.id,
+                nom: a.nom,
+                ville: a.ville,
+                type_territoire: a.type_territoire || ""
+              })}
+            >
+              MODIFIER
+            </button>
+          </>
+        )}
       </div>
-    )}
-  </section>
+    ))}
+  </div>
 )}
           {activeSection === "RD" && (
   <section className="panel">
