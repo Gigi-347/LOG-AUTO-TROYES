@@ -2360,14 +2360,74 @@ if (data?.error) {
       <p>Aucun détachement enregistré pour le moment.</p>
     ) : (
       <div className="two">
-        {detachements.map((d) => (
-          <div className="panel" key={d.id}>
-            <h3>{d.nom}</h3>
-            <p>Ville : {d.ville}</p>
-            <p>Territoire : {d.type_territoire || "Métropole"}</p>
-            <p>Statut : {d.actif ? "Actif" : "Désactivé"}</p>
-          </div>
-        ))}
+       {detachements.map((d) => (
+  <div className="panel" key={d.id}>
+    {detachementEnModification?.id === d.id ? (
+      <form onSubmit={modifierDetachement}>
+        <h3>MODIFIER LE DÉTACHEMENT</h3>
+
+        <input
+          type="text"
+          value={detachementEnModification.nom}
+          onChange={(e) => setDetachementEnModification({
+            ...detachementEnModification,
+            nom: e.target.value
+          })}
+          required
+        />
+
+        <input
+          type="text"
+          value={detachementEnModification.ville}
+          onChange={(e) => setDetachementEnModification({
+            ...detachementEnModification,
+            ville: e.target.value
+          })}
+          required
+        />
+
+        <select
+          value={detachementEnModification.type_territoire}
+          onChange={(e) => setDetachementEnModification({
+            ...detachementEnModification,
+            type_territoire: e.target.value
+          })}
+        >
+          <option value="">Métropole</option>
+          <option value="DOM">DOM</option>
+          <option value="TOM">TOM</option>
+        </select>
+
+        <button type="submit">ENREGISTRER</button>
+        <button
+          type="button"
+          onClick={() => setDetachementEnModification(null)}
+        >
+          ANNULER
+        </button>
+      </form>
+    ) : (
+      <>
+        <h3>{d.nom}</h3>
+        <p>Ville : {d.ville}</p>
+        <p>Territoire : {d.type_territoire || "Métropole"}</p>
+        <p>Statut : {d.actif ? "Actif" : "Désactivé"}</p>
+
+        <button
+          type="button"
+          onClick={() => setDetachementEnModification({
+            id: d.id,
+            nom: d.nom,
+            ville: d.ville,
+            type_territoire: d.type_territoire || ""
+          })}
+        >
+          MODIFIER
+        </button>
+      </>
+    )}
+  </div>
+))}
       </div>
     )}
   </section>
