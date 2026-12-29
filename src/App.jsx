@@ -595,8 +595,11 @@ const [fuelMissionFilter, setFuelMissionFilter] = useState("");
 const [fuelLocationFilter, setFuelLocationFilter] = useState("");
 const [fuelSort, setFuelSort] = useState("recent");
   const [showFuelReview, setShowFuelReview] = useState(false);
-  const [vehicles, setVehicles] = useState([]);
-  const [selectedVehicle, setSelectedVehicle] = useState(null);
+ const [vehicles, setVehicles] = useState([]);
+const [selectedVehicle, setSelectedVehicle] = useState(null);
+
+const [detachements, setDetachements] = useState([]);
+const [ateliersAuto, setAteliersAuto] = useState([]);
   const [vehicleTab, setVehicleTab] = useState("Informations");
   const [err, setErr] = useState("");
   const [role, setRole] = useState("");
