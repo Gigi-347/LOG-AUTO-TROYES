@@ -1261,6 +1261,22 @@ const ajouterDetachement = async (e) => {
     alert("Erreur : " + error.message);
   }
 };
+  const changerStatutAtelier = async (atelier) => {
+  const nouveauStatut = !atelier.actif;
+
+  const { error } = await supabase
+    .from("ateliers_auto")
+    .update({ actif: nouveauStatut })
+    .eq("id", atelier.id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await loadData();
+  alert(nouveauStatut ? "Atelier réactivé." : "Atelier désactivé.");
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
