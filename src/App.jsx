@@ -1458,7 +1458,7 @@ if (newVehiclePhoto) {
         immatriculation: registration,
         marque: newVehicle.marque.trim(),
         modele: newVehicle.modele.trim(),
-        photo_url: newVehicle.photo_url || null,
+      photo_url: photoUrl,
         kilometrage: mileage,
                 categorie: newVehicle.categorie.trim() || null,
         ville: newVehicle.ville.trim() || null,
