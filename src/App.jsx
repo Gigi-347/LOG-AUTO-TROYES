@@ -1897,7 +1897,115 @@ if (selectedFuel) {
   MODIFIER LES DÉTAILS DU VÉHICULE
 </button>
   <h2>{vehicleTab}</h2>
+{showEditVehicle && (
+  <form
+    className="panel"
+    onSubmit={enregistrerModificationVehicule}
+  >
+    <h2>MODIFIER LES DÉTAILS DU VÉHICULE</h2>
 
+    <h3>AFFECTATION GÉOGRAPHIQUE</h3>
+
+    <label>Ville</label>
+    <input
+      value={editVehicle.ville}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, ville: e.target.value
+      })}
+    />
+
+    <label>Territoire</label>
+    <select
+      value={editVehicle.type_territoire}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, type_territoire: e.target.value
+      })}
+    >
+      <option value="">Métropole</option>
+      <option value="DOM">DOM</option>
+      <option value="TOM">TOM</option>
+    </select>
+
+    <label>Détachement</label>
+    <select
+      value={editVehicle.detachement_id}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, detachement_id: e.target.value
+      })}
+    >
+      <option value="">Aucun détachement</option>
+      {detachements.filter(d => d.actif).map(d => (
+        <option key={d.id} value={d.id}>{d.nom}</option>
+      ))}
+    </select>
+
+    <label>Localisation actuelle</label>
+    <input
+      value={editVehicle.localisation_detaillee}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, localisation_detaillee: e.target.value
+      })}
+    />
+
+    <h3>ATELIER AUTO</h3>
+
+    <label>Atelier rattaché</label>
+    <select
+      value={editVehicle.atelier_auto_id}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, atelier_auto_id: e.target.value
+      })}
+    >
+      <option value="">Aucun atelier</option>
+      {ateliersAuto.filter(a => a.actif).map(a => (
+        <option key={a.id} value={a.id}>{a.nom}</option>
+      ))}
+    </select>
+
+    <h3>KILOMÉTRAGE ET ÉCHÉANCES</h3>
+
+    <label>Kilométrage</label>
+    <input
+      type="number"
+      min="0"
+      required
+      value={editVehicle.kilometrage}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, kilometrage: e.target.value
+      })}
+    />
+
+    <label>Visite périodique</label>
+    <input
+      type="date"
+      value={editVehicle.date_visite_periodique}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, date_visite_periodique: e.target.value
+      })}
+    />
+
+    <label>Contrôle technique</label>
+    <input
+      type="date"
+      value={editVehicle.date_controle_technique}
+      onChange={(e) => setEditVehicle({
+        ...editVehicle, date_controle_technique: e.target.value
+      })}
+    />
+
+    <button type="submit" className="at-button" disabled={editVehicleBusy}>
+      {editVehicleBusy ? "ENREGISTREMENT..." : "ENREGISTRER"}
+    </button>
+
+    <button
+      type="button"
+      className="at-button"
+      onClick={() => setShowEditVehicle(false)}
+    >
+      ANNULER
+    </button>
+  </form>
+)}
   {vehicleTab === "Informations" && (
     <div>
       <h3>IDENTIFICATION</h3>
