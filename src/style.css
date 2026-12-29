@@ -812,3 +812,98 @@ footer {
   }
 }
 
+/* ===== INVENTAIRE AUTO TROYES ===== */
+
+.vehicle-inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.vehicle-card {
+  overflow: hidden;
+  border: 1px solid rgba(65, 145, 255, 0.22);
+  border-radius: 16px;
+  background: #111923;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.vehicle-card:hover {
+  transform: translateY(-5px);
+  border-color: #1687ff;
+}
+
+.vehicle-card-photo {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #263547, #080d14);
+}
+
+.vehicle-card-photo-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #8ebeff;
+  font-size: 15px;
+}
+
+.vehicle-card-photo-placeholder svg {
+  color: #1687ff;
+  opacity: 0.8;
+}
+
+.vehicle-card-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  color: white;
+  background: linear-gradient(transparent, rgba(0,0,0,0.95));
+}
+
+.vehicle-card-overlay strong {
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+
+.vehicle-card-overlay span {
+  font-size: 13px;
+  color: #d6e5f7;
+}
+
+.vehicle-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px;
+  color: white;
+}
+
+.vehicle-card-info strong {
+  font-size: 16px;
+}
+
+.vehicle-card-info span {
+  color: #9cacc0;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .vehicle-inventory {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .vehicle-card-photo {
+    height: 200px;
+  }
+}
+
