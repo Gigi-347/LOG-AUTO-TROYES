@@ -36,8 +36,8 @@ function Header() {
     src={`${import.meta.env.BASE_URL}logo-auto-troyes.webp`}
     alt="AUTO TROYES"
     style={{
-      width: "75px",
-      height: "75px",
+    width: "120px",
+height: "100px",
       objectFit: "contain",
       display: "block"
     }}
