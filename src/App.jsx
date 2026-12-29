@@ -1661,19 +1661,14 @@ if (selectedFuel) {
 
                 if (!confirmation) return;
 
-                const { data, error } = await supabase.functions.invoke(
-                  "delete-vehicle",
-                  {
-                    body: { vehicle_id: v.id }
-                  }
-                );
+         const { data, error } = await supabase.functions.invoke(
+  "delete-vehicle",
+  {
+    body: { vehicle_id: v.id }
+  }
+);
 
-                if (error) {
-                  setErr("Suppression impossible : " + error.message);
-                  return;
-                }
-
-              if (error) {
+if (error) {
   let details = error.message;
 
   try {
@@ -1682,6 +1677,11 @@ if (selectedFuel) {
   } catch {}
 
   alert("ERREUR SUPPRESSION : " + details);
+  return;
+}
+
+if (data?.error) {
+  alert("ERREUR SUPPRESSION : " + data.error);
   return;
 }
 
