@@ -1607,13 +1607,70 @@ if (selectedFuel) {
               <p><b>Contrôle technique :</b> {dateFR(v.date_controle_technique)}</p>
             </div>
           )}
+         
           {vehicleTab !== "Informations" && (
             <p className="empty">
               Cette rubrique sera activée dans une prochaine étape.
             </p>
           )}
-                         </section>
+        </section>
+
+        {role === "admin" && (
+          <section className="panel" style={{ marginTop: "20px" }}>
+            <h3 style={{ color: "#ff5b5b" }}>Suppression du véhicule</h3>
+            <p>
+              Cette action supprimera également les pleins,
+              les anomalies et les données associées.
+            </p>
+
+            <button
+              type="button"
+              onClick={async () => {
+                const confirmation = window.confirm(
+                  `Confirmer la suppression définitive du véhicule ${v.immatriculation} et de toutes ses données associées ?`
+                );
+
+                if (!confirmation) return;
+
+                const { data, error } = await supabase.functions.invoke(
+                  "delete-vehicle",
+                  {
+                    body: { vehicle_id: v.id }
+                  }
+                );
+
+                if (error) {
+                  setErr("Suppression impossible : " + error.message);
+                  return;
+                }
+
+                if (data?.error || !data?.success) {
+                  setErr("Suppression impossible : " + (data?.error || "Erreur inconnue."));
+                  return;
+                }
+
+                setSelectedVehicle(null);
+                setQrLink("");
+                setQrMsg("");
+                await loadData();
+                setErr("Véhicule supprimé avec ses données associées.");
+              }}
+              style={{
+                background: "#a92828",
+                color: "#fff",
+                border: "none",
+                padding: "13px 20px",
+                borderRadius: "8px",
+                fontWeight: "bold",
+                cursor: "pointer"
+              }}
+            >
+              SUPPRIMER CE VÉHICULE
+            </button>
+          </section>
+        )}
       </div>
+
     );
   }
 
