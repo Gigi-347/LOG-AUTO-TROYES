@@ -1339,7 +1339,7 @@ type_territoire: newVehicle.type_territoire || null,
 detachement_id: newVehicle.detachement_id || null,
 localisation_detaillee: newVehicle.localisation_detaillee.trim() || null,
 atelier_auto_id: newVehicle.atelier_auto_id || null,
-        etat_service: newVehicle.etat_service: "En service",
+       etat_service: "En service",
         date_visite_periodique: newVehicle.date_visite_periodique || null,
         date_controle_technique: newVehicle.date_controle_technique || null
       };
