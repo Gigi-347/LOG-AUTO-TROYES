@@ -1237,6 +1237,30 @@ const ajouterDetachement = async (e) => {
     setAtelierBusy(false);
   }
 };
+  const modifierAtelier = async (e) => {
+  e.preventDefault();
+
+  if (!atelierEnModification) return;
+
+  try {
+    const { error } = await supabase
+      .from("ateliers_auto")
+      .update({
+        nom: atelierEnModification.nom.trim(),
+        ville: atelierEnModification.ville.trim(),
+        type_territoire: atelierEnModification.type_territoire || null
+      })
+      .eq("id", atelierEnModification.id);
+
+    if (error) throw error;
+
+    await loadData();
+    setAtelierEnModification(null);
+    alert("Atelier auto modifié avec succès.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
+  }
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
