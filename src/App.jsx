@@ -2023,6 +2023,75 @@ if (selectedFuel) {
     </button>
   </form>
 )}
+         {showRepairForm && (
+  <form
+    className="panel"
+    onSubmit={async (e) => {
+      e.preventDefault();
+      if (repairBusy) return;
+
+      setRepairBusy(true);
+
+      try {
+        const { error } = await supabase.rpc(
+          "deposer_vehicule_reparation",
+          {
+            p_vehicle_id: v.id,
+            p_motif: repairReason
+          }
+        );
+
+        if (error) throw error;
+
+        const { data: updatedVehicle, error: vehicleError } =
+          await supabase
+            .from("vehicles")
+            .select("*")
+            .eq("id", v.id)
+            .single();
+
+        if (vehicleError) throw vehicleError;
+
+        setSelectedVehicle(updatedVehicle);
+        setShowRepairForm(false);
+        setRepairReason("");
+        alert("Véhicule déposé à l'atelier auto.");
+      } catch (error) {
+        alert("Erreur : " + error.message);
+      } finally {
+        setRepairBusy(false);
+      }
+    }}
+  >
+    <h2>DÉPÔT À L'ATELIER AUTO</h2>
+
+    <p>
+      Atelier : {ateliersAuto.find(a => a.id === v.atelier_auto_id)?.nom || "Aucun atelier"}
+    </p>
+
+    <label>Motif de la réparation</label>
+
+    <textarea
+      required
+      value={repairReason}
+      onChange={(e) => setRepairReason(e.target.value)}
+      placeholder="Décris le problème ou les travaux à effectuer..."
+      rows={4}
+    />
+
+    <button type="submit" className="at-button" disabled={repairBusy}>
+      {repairBusy ? "ENREGISTREMENT..." : "VALIDER LE DÉPÔT"}
+    </button>
+
+    <button
+      type="button"
+      className="at-button"
+      onClick={() => setShowRepairForm(false)}
+    >
+      ANNULER
+    </button>
+  </form>
+)}
   {vehicleTab === "Informations" && (
     <div>
       <h3>IDENTIFICATION</h3>
