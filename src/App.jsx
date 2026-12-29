@@ -1200,6 +1200,43 @@ const ajouterDetachement = async (e) => {
 
   await loadData();
 };
+  const ajouterAtelier = async (e) => {
+  e.preventDefault();
+  setAtelierBusy(true);
+
+  try {
+    const nom = nouvelAtelier.nom.trim();
+    const ville = nouvelAtelier.ville.trim();
+
+    if (!nom || !ville) {
+      throw new Error("Le nom et la ville sont obligatoires.");
+    }
+
+    const { error } = await supabase
+      .from("ateliers_auto")
+      .insert({
+        nom,
+        ville,
+        type_territoire: nouvelAtelier.type_territoire || null
+      });
+
+    if (error) throw error;
+
+    await loadData();
+
+    setNouvelAtelier({
+      nom: "",
+      ville: "",
+      type_territoire: ""
+    });
+
+    alert("Atelier auto créé avec succès.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
+  } finally {
+    setAtelierBusy(false);
+  }
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
