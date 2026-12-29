@@ -2950,7 +2950,7 @@ if (data?.error) {
   </div>
   );
 }
-export default function App() {
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
