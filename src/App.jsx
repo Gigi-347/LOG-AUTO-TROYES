@@ -2854,19 +2854,8 @@ if (data?.error) {
                 <input name="categorie" value={newVehicle.categorie}
                   onChange={updateNewVehicle} />
               </label>
+          
              
-                      <div className="two">
-              <label>Unité propriétaire
-                <input name="unite_proprietaire"
-                  value={newVehicle.unite_proprietaire}
-                  onChange={updateNewVehicle} />
-              </label>
-              <label>Unité détentrice
-                <input name="unite_detentrice"
-                  value={newVehicle.unite_detentrice}
-                  onChange={updateNewVehicle} />
-              </label>
-            </div>
             <label>Stationnement habituel
               <input name="stationnement_habituel"
                 value={newVehicle.stationnement_habituel}
