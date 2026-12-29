@@ -1176,6 +1176,21 @@ const ajouterDetachement = async (e) => {
     alert("Erreur : " + error.message);
   }
 };
+  const changerStatutDetachement = async (d) => {
+  const nouveauStatut = !d.actif;
+
+  const { error } = await supabase
+    .from("detachements")
+    .update({ actif: nouveauStatut })
+    .eq("id", d.id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  await loadData();
+};
   useEffect(() => {
     if (!supabase || !session?.user?.id) return;
     supabase.from("moderators")
