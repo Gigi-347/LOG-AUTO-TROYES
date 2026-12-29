@@ -1316,6 +1316,7 @@ const generateQr = async () => {
       setInviteBusy(false);
     }
   };
+
 const validate = async (id, status) => {
   setErr("");
 
@@ -1329,10 +1330,9 @@ const validate = async (id, status) => {
     .eq("id", id)
     .select();
 
- if (error) {
-  alert("ERREUR SUPABASE : " + error.message);
-  return;
-}
+  if (error) {
+    setErr("Validation impossible : " + error.message);
+    return;
   }
 
   if (!data || data.length === 0) {
@@ -1342,11 +1342,13 @@ const validate = async (id, status) => {
 
   setSelectedFuel(null);
   await loadData();
+
   setErr(status === "approved"
     ? "Plein validé avec succès."
     : "Plein refusé avec succès."
   );
 };
+
     const approvedFuels = fuels.filter(f => f.status === "approved");
 const totalFuels = approvedFuels.length;
 const totalLiters = approvedFuels.reduce(
