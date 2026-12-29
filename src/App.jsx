@@ -1294,7 +1294,11 @@ if (selectedFuel) {
             </a>
           </p>
         )}
-
+{err && (
+  <div className="notice" style={{ width: "100%" }}>
+    {err}
+  </div>
+)}
         <div style={{
           display: "flex",
           flexWrap: "wrap",
