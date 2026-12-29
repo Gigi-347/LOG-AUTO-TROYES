@@ -1077,6 +1077,30 @@ setPendingFuels(pendingWithReceipts);
       .order("immatriculation");
     if (vv.error) {
       setErr("Impossible de charger les véhicules : " + vv.error.message);
+      const { data: detachmentsData, error: detachmentsError } =
+  await supabase
+    .from("detachements")
+    .select("*")
+    .order("nom");
+
+if (detachmentsError) {
+  setErr("Erreur de chargement des détachements : " + detachmentsError.message);
+  return;
+}
+
+const { data: workshopsData, error: workshopsError } =
+  await supabase
+    .from("ateliers_auto")
+    .select("*")
+    .order("nom");
+
+if (workshopsError) {
+  setErr("Erreur de chargement des ateliers : " + workshopsError.message);
+  return;
+}
+
+setDetachements(detachmentsData || []);
+setAteliersAuto(workshopsData || []);
       return;
     }
     setVehicles(vv.data || []);
