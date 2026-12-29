@@ -608,6 +608,28 @@ const [fuelSort, setFuelSort] = useState("recent");
   const [qrMsg, setQrMsg] = useState("");
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [vehicleGalleryCategory, setVehicleGalleryCategory] = useState("Tous");
+  const vehicleGallery = [
+  { categorie: "Blindés", marque: "Soframe", modele: "Centaure VIPG", photo: "vehicles/centaure.webp" },
+  { categorie: "Blindés", marque: "Berliet", modele: "VBRG", photo: "vehicles/vbrg.webp" },
+  { categorie: "Blindés", marque: "Renault", modele: "VAB", photo: "vehicles/vab.webp" },
+
+  { categorie: "Mobilité", marque: "Renault", modele: "B110", photo: "vehicles/b110.webp" },
+  { categorie: "Mobilité", marque: "Renault", modele: "VME", photo: "vehicles/vme.webp" },
+  { categorie: "Mobilité", marque: "Renault", modele: "VMG", photo: "vehicles/vmg.webp" },
+
+  { categorie: "Transport et logistique", marque: "Iveco", modele: "Irisbus Gendarmerie", photo: "vehicles/irisbus.webp" },
+  { categorie: "Transport et logistique", marque: "Renault", modele: "TRM 2000", photo: "vehicles/trm2000.webp" },
+  { categorie: "Transport et logistique", marque: "Renault", modele: "Premium 320.19 dCi", photo: "vehicles/premium.webp" },
+  { categorie: "Transport et logistique", marque: "Renault", modele: "TRM 2000 DRAP", photo: "vehicles/drap.webp" },
+
+  { categorie: "Outre-mer", marque: "Toyota", modele: "Land Cruiser", photo: "vehicles/land-cruiser.webp" },
+  { categorie: "Outre-mer", marque: "Toyota", modele: "Hilux", photo: "vehicles/hilux.webp" },
+  { categorie: "Outre-mer", marque: "Dacia", modele: "Duster", photo: "vehicles/duster.webp" },
+  { categorie: "Outre-mer", marque: "Renault", modele: "Master", photo: "vehicles/master.webp" },
+  { categorie: "Outre-mer", marque: "Quad", modele: "Quad Gendarmerie", photo: "vehicles/quad.webp" },
+
+  { categorie: "Anciens modèles", marque: "Jeep", modele: "P40", photo: "vehicles/p40.webp" }
+];
   const [vehicleBusy, setVehicleBusy] = useState(false);
   const [vehicleMsg, setVehicleMsg] = useState("");
   const [newVehicle, setNewVehicle] = useState({
