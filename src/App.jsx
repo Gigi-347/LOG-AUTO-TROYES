@@ -1041,7 +1041,7 @@ setFuels(fuelsWithReceipts);
 setPendingFuels(pendingWithReceipts);
     const vv = await supabase.from("vehicles")
       .select(`
-        id, immatriculation, marque, modele, localisation,
+       id, immatriculation, marque, modele, photo_url, localisation,
         lieu_stationnement, kilometrage, plaque_militaire,
         categorie, date_mise_en_service, etat_service,
         stationnement_habituel, unite_proprietaire,
