@@ -1877,8 +1877,22 @@ if (selectedFuel) {
           }}>
           ← Retour au parc automobile
         </button>
-        <h1>{v.marque} {v.modele}</h1>
-        <p className="muted">{v.immatriculation}</p>
+      <div className="vehicle-hero">
+  <div>
+    <span className="vehicle-eyebrow">FICHE VÉHICULE</span>
+    <h1>{v.marque} {v.modele}</h1>
+    <p className="vehicle-registration">
+      {v.immatriculation} · {v.categorie || "Véhicule"}
+    </p>
+  </div>
+
+  <span className={`vehicle-status ${
+    v.etat_service === "En réparation" ? "repair" :
+    v.etat_service === "Hors service" ? "out" : "active"
+  }`}>
+    {v.etat_service || "En service"}
+  </span>
+</div>
         {role === "admin" && (
           <section className="panel">
             <div className="section-title">
