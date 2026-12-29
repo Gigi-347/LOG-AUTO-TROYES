@@ -1329,9 +1329,10 @@ const validate = async (id, status) => {
     .eq("id", id)
     .select();
 
-  if (error) {
-    setErr("Validation impossible : " + error.message);
-    return;
+ if (error) {
+  alert("ERREUR SUPABASE : " + error.message);
+  return;
+}
   }
 
   if (!data || data.length === 0) {
