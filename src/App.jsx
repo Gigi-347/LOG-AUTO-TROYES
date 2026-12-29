@@ -2505,7 +2505,73 @@ if (data?.error) {
   <section className="panel">
     <h2>GESTION DES ATELIERS AUTO</h2>
     <p>Liste des ateliers automobiles enregistrés.</p>
+<form onSubmit={ajouterAtelier} className="panel">
+  <h3>AJOUTER UN ATELIER AUTO</h3>
 
+  <input
+    type="text"
+    placeholder="Nom de l'atelier auto"
+    value={nouvelAtelier.nom}
+    onChange={(e) => setNouvelAtelier({
+      ...nouvelAtelier,
+      nom: e.target.value
+    })}
+    required
+  />
+
+  <input
+    type="text"
+    placeholder="Ville"
+    value={nouvelAtelier.ville}
+    onChange={(e) => setNouvelAtelier({
+      ...nouvelAtelier,
+      ville: e.target.value
+    })}
+    required
+  />
+
+  <div style={{
+    display: "flex",
+    alignItems: "center",
+    gap: "18px",
+    margin: "12px 0",
+    flexWrap: "wrap"
+  }}>
+    <span style={{ fontSize: "13px", color: "#aaa" }}>
+      Cochez pour choisir :
+    </span>
+
+    <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+      <input
+        type="checkbox"
+        style={{ width: "16px", height: "16px", margin: 0 }}
+        checked={nouvelAtelier.type_territoire === "DOM"}
+        onChange={(e) => setNouvelAtelier({
+          ...nouvelAtelier,
+          type_territoire: e.target.checked ? "DOM" : ""
+        })}
+      />
+      DOM
+    </label>
+
+    <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+      <input
+        type="checkbox"
+        style={{ width: "16px", height: "16px", margin: 0 }}
+        checked={nouvelAtelier.type_territoire === "TOM"}
+        onChange={(e) => setNouvelAtelier({
+          ...nouvelAtelier,
+          type_territoire: e.target.checked ? "TOM" : ""
+        })}
+      />
+      TOM
+    </label>
+  </div>
+
+  <button type="submit" className="at-button" disabled={atelierBusy}>
+    {atelierBusy ? "ENREGISTREMENT..." : "CRÉER L'ATELIER AUTO"}
+  </button>
+</form>
     {ateliersAuto.length === 0 ? (
       <p>Aucun atelier automobile enregistré pour le moment.</p>
     ) : (
