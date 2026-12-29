@@ -1337,6 +1337,48 @@ const [editVehicleBusy, setEditVehicleBusy] = useState(false);
       [e.target.name]: e.target.value
     });
   };
+  const enregistrerModificationVehicule = async (e) => {
+  e.preventDefault();
+
+  if (!selectedVehicle) return;
+
+  setEditVehicleBusy(true);
+
+  try {
+    const { error } = await supabase
+      .from("vehicles")
+      .update({
+        ville: editVehicle.ville.trim() || null,
+        type_territoire: editVehicle.type_territoire || null,
+        detachement_id: editVehicle.detachement_id || null,
+        localisation_detaillee: editVehicle.localisation_detaillee.trim() || null,
+        atelier_auto_id: editVehicle.atelier_auto_id || null,
+        kilometrage: Number(editVehicle.kilometrage),
+        date_visite_periodique: editVehicle.date_visite_periodique || null,
+        date_controle_technique: editVehicle.date_controle_technique || null
+      })
+      .eq("id", selectedVehicle.id);
+
+    if (error) throw error;
+
+    await loadData();
+
+    const { data, error: vehicleError } = await supabase
+      .from("vehicles")
+      .select("*")
+      .eq("id", selectedVehicle.id)
+      .single();
+
+    if (vehicleError) throw vehicleError;
+
+    setSelectedVehicle(data);
+    alert("Les détails du véhicule ont été modifiés.");
+  } catch (error) {
+    alert("Erreur : " + error.message);
+  } finally {
+    setEditVehicleBusy(false);
+  }
+};
   const addVehicle = async (e) => {
     e.preventDefault();
     setVehicleBusy(true);
