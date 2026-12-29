@@ -2944,11 +2944,13 @@ if (data?.error) {
         <QrCode size={18} />
         Les QR codes sont disponibles dans les fiches véhicules.
       </div>
-                    </>}
+                                    </>}
+      </div>
     </div>
   </div>
   );
 }
+export default function App() {
 export default function App() {
   const [session, setSession] = useState(null);
   const [ready, setReady] = useState(false);
