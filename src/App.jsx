@@ -1110,6 +1110,7 @@ setPendingFuels(pendingWithReceipts);
         immatriculation: registration,
         marque: newVehicle.marque.trim(),
         modele: newVehicle.modele.trim(),
+        photo_url: newVehicle.photo_url || null,
         kilometrage: mileage,
         lieu_stationnement: newVehicle.lieu_stationnement.trim() || null,
         plaque_militaire: newVehicle.plaque_militaire.trim() || null,
