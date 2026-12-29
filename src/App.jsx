@@ -1372,6 +1372,7 @@ const [editVehicleBusy, setEditVehicleBusy] = useState(false);
     if (vehicleError) throw vehicleError;
 
     setSelectedVehicle(data);
+    setShowEditVehicle(false);
     alert("Les détails du véhicule ont été modifiés.");
   } catch (error) {
     alert("Erreur : " + error.message);
