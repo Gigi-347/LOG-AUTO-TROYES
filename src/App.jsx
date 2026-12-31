@@ -3464,9 +3464,9 @@ if (data?.error) {
         }}
       >
         <div className="vehicle-card-photo">
-         {v.photo_url ? (
+         {v.photo_signed_url ? (
   <img
-    src={`${import.meta.env.BASE_URL}${v.photo_url}`}
+    src={v.photo_signed_url}
     alt={`${v.marque} ${v.modele}`}
     className="vehicle-card-image"
   />
